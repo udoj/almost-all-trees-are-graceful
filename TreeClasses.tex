@@ -1,0 +1,2190 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,centering,textwidth=6.14in,textheight=9.04in,footskip=25pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,enumitem,microtype,needspace,tikz}
+\usepackage[bottom]{footmisc}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\DeclareFontFamilySubstitution{TS1}{cmr}{lmr}
+\hypersetup{pdfsubject={Uniform unrooted isomorphism classes of trees}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\numberwithin{equation}{section}
+\setlist[enumerate,1]{label=\textup{(\roman*)},leftmargin=2em,itemsep=.3em,topsep=.5em}
+\newcommand{\U}{\mathcal U}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Z}{\mathcal Z}
+\newcommand{\R}{\mathcal R}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Bstar}{\mathcal B_*}
+\newcommand{\ch}{\operatorname{ch}}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil#1\right\rceil}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\lref}[1]{Lemma~\ref{#1}}
+\newcommand{\pref}[1]{Proposition~\ref{#1}}
+\newcommand{\sref}[1]{Section~\ref{#1}}
+\newcommand{\tref}[1]{Theorem~\ref{#1}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.25em}
+\setcounter{tocdepth}{2}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\title{Almost all trees are graceful}
+\author{Jonathan Dumas\thanks{Ubisoft, Montreal, Canada. \href{mailto:jonathan.dumas@ubisoft.com}{\nolinkurl{jonathan.dumas@ubisoft.com}}.}}
+\hypersetup{pdfauthor={Jonathan Dumas}}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-1.5em}
+\begin{abstract}
+A graceful labelling of a tree on \(n\) vertices assigns the labels
+\(0,\ldots,n-1\) bijectively to its vertices so that the absolute
+differences along its edges are \(1,\ldots,n-1\). We prove that
+almost all unrooted trees on \(n\) vertices, counted up to
+isomorphism, are graceful. More precisely, the proportion having a
+vertex that cannot receive zero in any graceful labelling is at most
+\(e^{-cn}\) for some \(c>0\) and all sufficiently large \(n\). In the
+construction we set aside pendant paths of length two and use them
+to realise the last unused labels and differences.
+We also show that for any sequence of nongraceful trees of bounded
+maximum degree and orders \(n\to\infty\), one can replace \(o(n)\)
+edges in each tree to obtain a tree of maximum degree at most seven
+or one in which no leaf has a neighbour of degree two.
+The proof is formalised in Lean~4.
+\end{abstract}
+
+\section{Introduction}\label{intro}
+A graceful labelling of a tree \(T\) on \(n\) vertices is a bijection
+\[
+             f:V(T)\longrightarrow\{0,1,\ldots,n-1\}
+\]
+for which the \emph{lengths} \(|f(u)-f(v)|\) of the edges \(uv\) are
+\(1,\ldots,n-1\), each occurring once. The graceful tree conjecture
+asks whether every tree admits such a labelling~\cite{Rosa}. We ask
+how often one can also prescribe the vertex labelled zero.
+
+A tree is called \emph{\(0\)-rotatable}~\cite{CH} if for every vertex \(v\)
+there exists a graceful labelling \(f_v\) with \(f_v(v)=0\).
+The labelling may depend on \(v\). On the four-vertex path, for
+instance, zero can occur at an end or at an interior vertex.
+\begin{center}
+\begin{tikzpicture}[x=0.69cm,y=0.44cm]
+\foreach \a/\b/\c/\d/\s in {0/3/1/2/0,3/0/2/1/7}{
+ \draw (\s,0)--(\s+4.5,0);
+ \foreach \i/\v in {0/\a,1.5/\b,3/\c,4.5/\d}
+  \fill (\s+\i,0) circle (1.55pt) node[above=2pt] {\(\v\)};
+ \foreach \i/\v in {.75/3,2.25/2,3.75/1}
+  \node[below=1pt] at (\s+\i,0) {\footnotesize\(\v\)};
+}
+\end{tikzpicture}
+\end{center}
+The edge lengths are written below the paths. Reversing the two
+labellings gives the other two choices for the position of zero.
+
+Let \(\U_n\) be the set of isomorphism classes of unrooted trees on
+\(n\) vertices. Write \(\G_n\) and \(\Z_n\) for the subsets consisting
+of graceful and \(0\)-rotatable trees, respectively.
+
+\begin{theorem}\label{main}
+There are constants \(c>0\) and \(n_0\ge1\) such that, for every
+\(n\ge n_0\),
+\begin{equation}\label{chain}
+ 1-e^{-cn}\ \le\ \frac{|\Z_n|}{|\U_n|}
+              \ \le\ \frac{|\G_n|}{|\U_n|}\ \le\ 1 .
+\end{equation}
+In particular, both proportions tend to \(1\) as \(n\to\infty\).
+\end{theorem}
+
+The counting argument begins with a tree that fails to be
+\(0\)-rotatable. Root it at a vertex that cannot receive zero.
+Every unrooted exception arises this way, and an unrooted tree on
+\(n\) vertices has at most \(n\) distinct rootings. An exponential
+bound on the proportion of rooted exceptions therefore gives one
+for unrooted trees as well.
+
+At the root we need four edges that can carry the four largest lengths.
+If the required configuration is absent from an exceptional tree,
+deleting one or two vertices gives a smaller rooted exception.
+Once the configuration is present, two conditions suffice. The tree
+must contain linearly many copies of a particular rooted subtree,
+and a search from the root must leave all but a small proportion of
+the vertices in components of bounded order. Sections~\ref{count}--\ref{exceptions}
+use a generating function for rooted trees to count failures of these
+conditions.
+
+The labelling itself is constructed in Sections~\ref{placement}
+and~\ref{estimates}. Each copy of the fixed subtree contains a
+pendant path of length two. We set aside some of these paths. A
+matching labels most of the bounded components, and we label the
+remaining vertices of the pruned tree greedily. Each path still
+needs two labels and must realise two lengths. The first matching
+is chosen so that after any permitted greedy labelling, the remaining
+labels and lengths can be partitioned among the paths.
+Section~\ref{density} applies the same construction to individual
+trees.
+
+Section~\ref{estimates} gives several estimates on path counts and
+colourings in outline. We have formalised the proof in Lean~4. The accompanying project,
+\texttt{TreeClassesStructuralLean}, contains their proofs.
+Its \texttt{INDEX.md} links the results in the paper to the formal
+statements.
+
+\paragraph*{Acknowledgements.}
+GPT-6.2 Astra developed almost all of the mathematical arguments,
+formalised the proofs in Lean, and drafted the manuscript. My
+contribution was to guide the work through successive questions and
+to suggest considering non-integer labellings.
+
+\section{Counting trees with a prescribed vertex}\label{count}
+
+Let \(\R_n\) be the set of rooted trees on \(n\) vertices up to
+root-preserving isomorphism, and put \(\R=\bigcup_{n\ge1}\R_n\).
+We write \(|T|\) for the number of vertices of a tree \(T\).
+In a rooted tree, the children of a vertex are its neighbours farther
+from the root. The subtree at a vertex consists of that vertex and
+all its descendants, with the vertex itself as root.
+
+Let \(\B\subseteq\R\) consist of the rooted classes in which no
+graceful labelling assigns zero to the root. Set
+\[
+ a_n=|\R_n|,\qquad e_n^\bullet=|\B\cap\R_n|,\qquad
+ u_n=|\U_n|,\qquad e_n=|\U_n\setminus\Z_n|.
+\]
+
+\begin{lemma}\label{forget}
+For every \(n\ge1\) we have \(e_n\le e_n^\bullet\) and \(a_n\le n u_n\).
+In particular,
+\begin{equation}\label{transfer}
+                  \frac{e_n}{u_n}\le n\,\frac{e_n^\bullet}{a_n}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Forgetting the root maps \(\B\cap\R_n\) onto \(\U_n\setminus\Z_n\).
+Each fibre of the map \(\R_n\to\U_n\)
+has one element for each orbit of the automorphism group on the
+vertices of a representative. There are at most \(n\) such orbits.
+The path on \(n\) vertices ensures that both denominators in
+\eqref{transfer} are positive.
+\end{proof}
+
+\needspace{9\baselineskip}
+For instance, there are three unrooted classes on five vertices.
+Choosing a rooted class uniformly and forgetting the root gives the
+following probabilities.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Tree & Rooted classes & Probability after forgetting the root\\
+\midrule
+Path \(P_5\) & 3 & \(3/9\)\\
+Star \(K_{1,4}\) & 2 & \(2/9\)\\
+\(K_{1,3}\) with one edge subdivided & 4 & \(4/9\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Under the uniform distribution on \(\U_5\), each tree has probability \(1/3\).
+Inequality~\eqref{transfer} accounts for this difference between
+the two distributions.
+
+\subsection{A lower bound at every order}
+For \(x\ge0\), define
+\[
+ R_N(x)=\sum_{\substack{T\in\R\\|T|\le N}}x^{|T|},
+ \qquad R(x)=\lim_{N\to\infty} R_N(x),
+ \qquad r=\max\{x\ge0:R_N(x)\le1\ \text{for every }N\}.
+\]
+We allow \(R(x)=+\infty\). Each polynomial \(R_N\) is continuous,
+so the set in the definition of \(r\) is closed. It contains \(0\)
+and is contained in \([0,1]\), since \(R_1(x)=x\). Hence it has a
+largest element.
+
+\begin{lemma}\label{growth}
+We have \(1/4\le r\le1/2\) and \(R(r)\le1\).
+For every \(w>r\), \(a_n w^n\ge1\) for all sufficiently large \(n\).
+\end{lemma}
+\begin{proof}
+The branches of a rooted tree are the subtrees at the children of the
+root. In any tree with at least two vertices, remove one branch and
+retain the root of the remaining tree. The ordered pair consisting of the
+remaining tree and the removed branch determines the original tree.
+For a tree of order at most \(N+1\), both members of the pair have
+order at most \(N\). Hence
+\[
+                   R_{N+1}(x)\le x+R_N(x)^2 .
+\]
+Starting with \(R_0=0\), induction gives \(R_N(1/4)\le1/2\).
+By definition, \(R(r)\le1\). The one-vertex tree and the trees with a
+single branch give \(R(r)\ge r+rR(r)\). Hence
+\(r\le R(r)/(1+R(r))\le1/2\).
+
+Choose \(w'\) with \(r<w'<w\). By the definition of \(r\), a finite
+set \(\mathcal A\subset\R\) satisfies
+\(\sum_{S\in\mathcal A}(w')^{|S|}>1\).
+Put \(M=\max_{S\in\mathcal A}|S|\). For \(n>2M\), attach an arbitrary
+rooted tree of order \(n-|S|\) as a new branch at the root of \(S\).
+The new branch is the unique largest branch. Removing it recovers
+both choices, and therefore
+\[
+                 a_n\ge\sum_{S\in\mathcal A}a_{n-|S|}.
+\]
+Let \(c_0=\min_{1\le i\le2M}a_i(w')^i>0\). Multiplication of the last
+inequality by \((w')^n\) gives, by induction,
+\(a_n(w')^n\ge c_0\) for all \(n\ge1\). Now
+\(a_n w^n\ge c_0(w/w')^n\), as required.
+\end{proof}
+
+\begin{proposition}\label{goal}
+To prove \tref{main} it suffices to find \(z>r\) such that
+\begin{equation}\label{wanted}
+                       \sum_{T\in\B}z^{|T|}<\infty .
+\end{equation}
+\end{proposition}
+\begin{proof}
+Denote the sum by \(M\) and choose \(r<w<z\). The rooted exceptions
+of order \(n\) contribute \(e_n^\bullet z^n\) to \(M\), so
+\(e_n^\bullet\le Mz^{-n}\). By \lref{growth} the total rooted count
+satisfies \(a_n\ge w^{-n}\) at every sufficiently large order.
+The transfer inequality~\eqref{transfer} therefore gives
+\[
+                   e_n/u_n\le Mn(w/z)^n .
+\]
+Take \(c=\tfrac12\log(z/w)>0\). Eventually \(Mn\le e^{cn}\), which
+gives \(e_n/u_n\le e^{-cn}\).
+\end{proof}
+
+We bound the sum in \eqref{wanted} separately for finitely many
+families of exceptional trees. If the parameters for the individual
+bounds are \(z_1,\ldots,z_j>r\), their minimum works for all the
+families.
+
+\section{Two conditions on a rooted tree}\label{tests}
+
+We first describe the configuration at the root and the reduction
+used in its absence. We then give the two conditions on the tree
+that suffice in the presence of that configuration.
+
+\subsection{The four largest lengths}
+Say that the root \(o\) satisfies condition \((*)\) if it has either
+at least two non-leaf children or a non-leaf child and at least two leaf
+children. Here a leaf in a rooted tree is a vertex with no children.
+Put \(m=|T|-1\) and suppose \(m\ge7\).
+
+In the first case let \(b,c\) be two non-leaf children of \(o\),
+and choose a child \(d\) of \(b\) and a child \(e\) of \(c\).
+In the second case let \(b\) be a non-leaf child, \(d\) a child of
+\(b\), and \(c,e\) two leaf children of \(o\). Make the assignments
+\begin{equation}\label{root-labels}
+\begin{array}{c|ccccc}
+ &o&b&c&d&e\\ \hline
+ ce\in E(T)&0&m&m-1&3&1\\
+ oe\in E(T)&0&m-1&m&2&m-2
+\end{array}
+\end{equation}
+In each row the five labels are distinct. The edges \(ob,oc\)
+have lengths \(m,m-1\) in some order. The length of \(bd\) is
+\(m-3\), and the fourth edge has length \(m-2\). These are all the
+induced edges, since \(T\) is a tree. The choice of \(2\) in the
+second row will allow us to use the same construction for the next
+lengths in both cases.
+
+\begin{lemma}\label{prune}
+Let \(\Bstar\) consist of the trees in \(\B\) whose roots satisfy
+\((*)\), and write \(B_*(z)=\sum_{T\in\Bstar}z^{|T|}\).
+If \(z>0\), \(z+z^2<1\) and \(B_*(z)<\infty\), then
+\[
+                  \sum_{T\in\B}z^{|T|}\le\frac{B_*(z)}{1-z-z^2}.
+\]
+\end{lemma}
+\begin{proof}
+Take \(T\in\B\setminus\Bstar\), with root \(o\). If all children of \(o\)
+were leaves, putting zero at \(o\) and distributing \(1,\ldots,|T|-1\)
+among them would be graceful. Thus \(o\) has exactly one non-leaf
+child and at most one leaf child. Denote the branch at the non-leaf
+child by \(U\), and put \(s=|U|\).
+
+If \(U\) had a graceful labelling with zero at its root, we could
+give \(o\) the label \(s\), creating length \(s\). Complementing
+these \(s+1\) labels by \(i\mapsto s-i\) puts zero at \(o\).
+The optional leaf child then receives \(s+1\), creating length
+\(s+1\). Hence \(U\in\B\).
+
+Write \(B_N=\sum_{T\in\B,\,|T|\le N}z^{|T|}\). From any given \(U\)
+there is at most one extension of each of the two kinds, of weights
+\(z^{|U|}z\) and \(z^{|U|}z^2\). Consequently
+\[
+ B_0=0,\qquad B_{N+1}\le B_*(z)+(z+z^2)B_N .
+\]
+Induction bounds every \(B_N\) by \(B_*(z)/(1-z-z^2)\). Let \(N\to\infty\).
+\end{proof}
+
+\subsection{A fixed subtree and a stopping rule}
+Each copy of the tree \(H\) in Figure~\ref{fig:H} supplies a
+pendant path and a vertex of degree nine. Begin with a path
+\(v_0v_1\cdots v_{12}\) rooted at
+\(v_0\). At \(a=v_{12}\) attach seven leaves and a path \(axy\) of
+length two. Thus \(|H|=22\). For a rooted tree \(T\), let \(h(T)\)
+be the number of vertices \(v\) at which the entire subtree is
+isomorphic to \(H\) as a rooted tree. Such subtrees are pairwise
+disjoint, since any two subtrees that meet are nested, and proper
+inclusion would give different orders.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.56cm,y=.56cm]
+ \draw (0,0)--(16.3,0);
+ \foreach \i in {0,...,12} \fill (\i,0) circle (1.55pt);
+ \foreach \angle in {24,46,68,90,112,134,156}{
+  \draw (12,0)--++(\angle:2.05) node[fill,inner sep=1.38pt,circle]{};
+ }
+ \foreach \i/\s in {0/v_0,1/v_1,12/a,14.15/x,16.3/y}
+  \node[below=3pt] at (\i,0) {\(\s\)};
+ \fill (14.15,0) circle (1.55pt);
+ \fill (16.3,0) circle (1.55pt);
+\end{tikzpicture}
+\caption{The tree \(H\). The distance from \(a\) to the root of the
+copy is \(12\). Any route from \(a\) to a vertex outside the copy has
+at least \(13\) edges.}\label{fig:H}
+\end{figure}
+
+The second quantity measures how many vertices one must visit before
+each component of the unvisited forest has bounded order. Fix a positive
+integer \(L\). Visit the root. At each visited vertex apply the following
+rule recursively.
+\begin{enumerate}
+\item If the vertex has exactly one child and the subtree at that
+child has at most \(L\) vertices, stop at the current vertex.
+\item Otherwise visit every child.
+\end{enumerate}
+Let \(b_L(T)\) be the number of vertices visited, including those at which
+the procedure stops. Let \(b_{L,j}(T)\) denote the count when stopping
+is forbidden at depths less than \(j\), the root having depth zero.
+Thus \(b_{L,0}=b_L\). Consider a path on six vertices rooted at an
+end, and take \(L=5\). Without a delay we stop at the root. With a
+delay of three we visit the vertices at depths \(0,1,2,3\) and stop
+at the last of these. Thus the two counts are \(1\) and \(4\).
+
+For \(j=3\), write \(W\) for the set of unvisited vertices. Each
+component of the induced forest \(T[W]\) is the subtree at the only
+child of a vertex at which the procedure stopped. Consequently,
+\begin{equation}\label{W}
+\begin{gathered}
+ |V(T)\setminus W|=b_{L,3}(T),\qquad
+ \text{each component of }T[W]\text{ has order at most }L,\\
+ \operatorname{dist}(o,w)>3\quad(w\in W),\qquad
+ |N_T(v)\cap W|\le1\quad(v\notin W).
+\end{gathered}
+\end{equation}
+Here \(N_T(v)\) denotes the set of neighbours of \(v\) in \(T\).
+The last inequality is the reason for stopping only at vertices
+with a single child. It will control the number of lengths determined
+when a vertex of large degree receives its label.
+
+\begin{proposition}\label{two}
+For every integer \(a\ge1\) there is an integer \(d\ge1\) such that
+for each integer \(L\ge1\) there is an integer \(N_0\) with the
+following property. Let \(T\) be a rooted tree on \(n\ge N_0\)
+vertices. Suppose its root satisfies \((*)\) and
+\begin{equation}\label{tests-eq}
+                    n\le a h(T),\qquad d b_{L,3}(T)\le n.
+\end{equation}
+Then \(T\) admits a graceful labelling with zero at the root.
+\end{proposition}
+
+We choose \(a\) from the frequency of \(H\), then take \(d\) from
+the proposition. With this \(d\) fixed, we can increase \(L\) until
+the second inequality holds for almost all rooted trees.
+
+\section{A finite criterion for a strict bound}\label{product}
+
+The two counts in \eqref{tests-eq} lead to different weights on
+rooted trees. The same finite test will let us vary either weight
+and keep its sum bounded. We derive the test from the decomposition
+of a rooted tree into branches.
+
+\subsection{Products over branches}
+All sums and products indexed by trees in this section and the next
+are over rooted isomorphism classes. Write \(\ch(T)\) for the multiset
+of branches at the root of \(T\). Every finite multiset of rooted
+trees occurs in this way. Joining the roots of its members to a
+new vertex recovers \(T\) up to rooted isomorphism.
+
+For \(w:\R\to[0,1)\), put
+\[
+ w^*(T)=\prod_{S\in\ch(T)}w(S),\qquad
+ P_N(w)=\prod_{|S|\le N}\frac1{1-w(S)},\qquad
+ Q_N(w)=\sum_{|T|\le N+1} w^*(T).
+\]
+The first product includes repetitions and is \(1\) for a single
+vertex. In the second product each rooted class occurs once.
+
+\begin{lemma}\label{products}
+Let \(v,w:\R\to[0,1)\). Then
+\begin{align}
+ Q_N(w)&\le P_N(w)\le\sum_T w^*(T),\label{both}\\
+ P_N(w)&\le P_N(v)\exp\left(\sum_{|T|\le N}
+                  \frac{w(T)-v(T)}{1-w(T)}\right).\label{ratio}
+\end{align}
+If \(v\le w\) pointwise, then
+\begin{equation}\label{pdiff}
+        0\le Q_N(w)-Q_N(v)\le P_N(w)-P_N(v).
+\end{equation}
+If \(\sum_T w(T)<\infty\) and \(\sup_T w(T)<1\), then
+\(\sum_T w^*(T)<\infty\).
+\end{lemma}
+\begin{proof}
+Expand each factor of \(P_N(w)\) as a geometric series. The exponent
+of \(w(S)\) specifies the multiplicity of \(S\). Thus \(P_N(w)\)
+sums \(w^*(T)\) over trees all of whose branches have order at most
+\(N\). These include every tree of order at most \(N+1\), proving
+\eqref{both}. If \(v\le w\), each multiset contributes a nonnegative
+difference, which proves \eqref{pdiff}.
+
+For \eqref{ratio}, apply \(1+x\le e^x\) to each factor
+\[
+       \frac{1-v(T)}{1-w(T)}
+       =1+\frac{w(T)-v(T)}{1-w(T)}.
+\]
+Taking \(v=0\) in \eqref{ratio} bounds \(P_N(w)\) by
+\(\exp\bigl(\sum_T w(T)/(1-\sup_T w(T))\bigr)\) under the last two
+hypotheses. Since \(Q_N(w)\le P_N(w)\) and
+\(Q_N(w)\uparrow\sum_T w^*(T)\), the sum is finite.
+\end{proof}
+
+\subsection{A bound determined by small trees}
+
+Let \(0<c<1\). Suppose that the weight of a tree satisfies
+\begin{equation}\label{weight-bounds}
+ 0\le w(T)\le c\,w^*(T),\qquad w(T)\le c^{|T|}\qquad (T\in\R).
+\end{equation}
+The second bound follows from the first by induction on \(|T|\),
+since the orders of the branches sum to \(|T|-1\). Put
+\[
+ F_N(c,w)=\sum_{|T|\le N}c\,w^*(T),\qquad
+ F(c,w)=\sum_T c\,w^*(T).
+\]
+Thus \(F_{N+1}(c,w)=cQ_N(w)\) and \(\sum_T w(T)\le F(c,w)\).
+We allow \(F(c,w)=+\infty\).
+
+\begin{lemma}\label{stability}
+Under \eqref{weight-bounds}, \(F(c,w)<1\) if and only if there is
+an integer \(K\ge1\) for which
+\begin{equation}\label{finite-test}
+ F_K(c,w)<1,\qquad
+ cP_K(w)\exp\left(\frac{1-F_K(c,w)}{1-c^K}\right)<1.
+\end{equation}
+Consequently, if \(c_i\to c\) and \(w_i(T)\to w(T)\) for each \(T\),
+and all the pairs satisfy \eqref{weight-bounds}, then \(F(c,w)<1\)
+implies \(F(c_i,w_i)<1\) for all sufficiently large \(i\).
+\end{lemma}
+\begin{proof}
+Put \(B=F(c,w)\) and suppose \(B<1\). By \eqref{both},
+\(cP_K(w)\le B\), and
+\[
+ B\exp\left(\frac{1-F_K(c,w)}{1-c^K}\right)
+               \longrightarrow Be^{1-B}<1,
+\]
+since \(B<e^{B-1}\). Thus \eqref{finite-test} holds for large \(K\).
+
+Conversely, fix such a \(K\) and let \(M<1\) be the larger of the
+two left sides of \eqref{finite-test}. Write \(F_N=F_N(c,w)\).
+We prove \(F_N\le M\) for \(N\ge K\) by induction. The assertion
+holds at \(K\). If it holds at \(N\), then
+\[
+ \frac{P_N(w)}{P_K(w)}
+  \le \exp\left(\sum_{K<|T|\le N}\frac{w(T)}{1-w(T)}\right)
+  \le \exp\left(\frac{F_N-F_K}{1-c^K}\right).
+\]
+The first inequality uses \(1+x\le e^x\) on each remaining factor.
+The second uses \eqref{weight-bounds} and \(w(T)\le c^K\) for
+\(|T|>K\). Since \(F_N\le1\), we obtain
+\(F_{N+1}\le cP_N(w)\le M\) by \eqref{both} and the definition
+of \(M\). Hence \(F(c,w)\le M<1\).
+
+Finally, both left sides of \eqref{finite-test} are continuous in
+\(c\) and the finitely many weights \(w(T)\) with \(|T|\le K\).
+Once the inequalities hold, the same \(K\) works for all sufficiently
+large \(i\).
+\end{proof}
+
+\section{Counting the exceptional trees}\label{exceptions}
+
+\subsection{Few copies of a fixed subtree}\label{copies}
+Fix any rooted tree \(H\), and let \(h(T)\) count the vertices of
+\(T\) whose rooted subtree is isomorphic to \(H\). Give each such
+occurrence a factor \(1/2\). For \(0<z<1\) put
+\[
+                         w_z(T)=z^{|T|}2^{-h(T)}.
+\]
+A copy of \(H\) lies in a branch unless it is the whole tree.
+Thus \(w_z(T)=z w_z^*(T)\) except at \(T=H\), where the left side
+is half the right side. In particular \((z,w_z)\) satisfies
+\eqref{weight-bounds}.
+
+\begin{lemma}\label{hit}
+For some \(z>r\), we have \(\sum_T w_z(T)<\infty\).
+\end{lemma}
+\begin{proof}
+For every \(T\) we have \(r w_r^*(T)\le r^{|T|}\). Consider the
+tree obtained by adjoining a new root above \(H\). Its only branch
+is \(H\), which contains exactly one copy of itself. Its contribution
+to \(F(r,w_r)\) is therefore half its contribution to \(R(r)\).
+Since it has \(|H|+1\) vertices,
+\[
+          F(r,w_r)\le R(r)-\tfrac12 r^{|H|+1}<1 .
+\]
+For \(z>r\) sufficiently close to \(r\), \lref{stability} gives
+\(F(z,w_z)<1\), and \(\sum_T w_z(T)\le F(z,w_z)\).
+\end{proof}
+
+\begin{proposition}\label{few}
+For some integer \(a\ge1\) and some \(y>r\),
+\(\displaystyle\sum_{a h(T)<|T|} y^{|T|}<\infty\).
+\end{proposition}
+\begin{proof}
+Choose \(z\) as in \lref{hit}, then \(r<y<z\) and \(a\ge1\) with
+\((y/z)^a\le1/2\). If \(a h(T)<|T|\), then
+\[
+       y^{|T|}\le z^{|T|}\bigl((y/z)^a\bigr)^{h(T)}\le w_z(T).
+\]
+Summing proves the assertion.
+\end{proof}
+
+\subsection{Many visited vertices}\label{visits}
+Recall that \(b_{L,j}(T)\) counts the vertices visited by the search.
+It can stop at a vertex of depth at least \(j\) when that vertex has
+just one child and the child's subtree has at most \(L\) vertices.
+
+\begin{proposition}\label{many}
+For each integer \(d\ge1\) there are a number \(y>r\) and an integer
+\(L_0\ge1\) such that, for every \(L\ge L_0\) and every integer \(j\ge0\),
+\begin{equation}\label{visit-goal}
+                     \sum_{|T|<d b_{L,j}(T)} y^{|T|}<\infty .
+\end{equation}
+\end{proposition}
+
+The same \(y\) works for every \(L\ge L_0\) and every fixed delay \(j\).
+
+Let \(g(T)\) count the vertices visited when we stop at every vertex
+with one child, with no delay or restriction on the order of its
+branch. For fixed \(T\) we have \(b_{L,0}(T)=g(T)\) once \(L\ge |T|\).
+To use \lref{stability} with \(L\to\infty\), we need
+\(F(z(1+t),w)<1\) for \(w(T)=z^{|T|}(1+t)^{g(T)}\).
+Lemma~\ref{gap} gives \(1-R(z)\ge\sqrt{r-z}\) for \(z<r\).
+Near \(r\), multiplying the weight by \(1+t\) at each visited
+vertex increases the bound on the sum by \(O(t)\)
+(\lref{moment}). We can therefore take \(t\) proportional to \(r-z\)
+and still keep the sum below one. Lemma~\ref{tilt} uses this choice
+to bound the exceptional trees at a parameter \(y>r\).
+
+\begin{lemma}\label{gap}
+If \(0<z<r\), then \(r-z\le(1-R(z))^2\).
+\end{lemma}
+\begin{proof}
+Put \(\sigma=R(r)\), \(Z=R(z)\), \(v(T)=r^{|T|}\) and \(w(T)=z^{|T|}\).
+Then \(Z\le\sigma\le1\). Since \(w\le v\), each term in the exponent
+in \eqref{ratio} is at most \(w(T)-v(T)\). By \eqref{both},
+\(rP_N(v)\le\sigma\), so
+\[
+       rR_{N+1}(z)=rz Q_N(w)
+       \le z\sigma\exp\bigl(R_N(z)-R_N(r)\bigr).
+\]
+Let \(N\to\infty\) and use \(1+\sigma-Z\le e^{\sigma-Z}\).
+We obtain \(rZ(1+\sigma-Z)\le z\sigma\), or
+\((r-z)\sigma\le r(\sigma-Z)(1-Z)\).
+The result follows from \(r\le\sigma\le1\).
+\end{proof}
+
+We need an elementary estimate for the exponent in \eqref{ratio}.
+
+\begin{lemma}\label{error}
+If \(0<z\le1/2\), \(0\le t\le1/10\), \(n\ge1\) and
+\(0\le w\le (z(1+t))^n\), then
+\[
+                  \frac{w-z^n}{1-w}\le w-z^n+12t z^n .
+\]
+\end{lemma}
+\begin{proof}
+Put \(c=z(1+t)\). The difference between the left side and \(w-z^n\)
+is \(w(w-z^n)/(1-w)\). Since \(c^n-z^n\le nt c^n\),
+\(c\le3/4\) and \(c^2\le3z/4\), this difference is at most
+\[
+          4nt c^{2n}\le4nt(3/4)^n z^n\le12t z^n .
+\]
+Here \(n(3/4)^n\le\sum_{i=1}^n(3/4)^i\le3\).
+\end{proof}
+
+\begin{lemma}\label{moment}
+Suppose \(0<z\le r\), \(0<\eta\le z/10\) and \(0\le100t\le z\eta\).
+Put \(c=z(1+t)\) and \(w(T)=z^{|T|}(1+t)^{g(T)}\). Then
+\[
+                         F(c,w)\le R(z)+2\eta .
+\]
+\end{lemma}
+\begin{proof}
+Write \(v(T)=z^{|T|}\) and \(D_N=\sum_{|T|\le N}(w(T)-v(T))\).
+We have \(v(T)\le w(T)\le c^{|T|}\). Unless the root has exactly
+one child, \(w(T)=c\,w^*(T)\). When \(S\) is the only branch, the
+search stops at the root, so \(w(T)=c\,v(S)\) in place of \(c\,w(S)\).
+Summing the difference over all such \(S\) gives the identity
+\begin{equation}\label{unary}
+        F_{N+1}(c,w)=R_{N+1}(z)+D_{N+1}+cD_N .
+\end{equation}
+
+By \lref{error}, the exponent in \eqref{ratio} is at most
+\(D_N+12t R_N(z)\le D_N+12t\). As \(zP_N(v)\le R(z)\le1\),
+\eqref{pdiff} gives
+\[
+ z\bigl(Q_N(w)-Q_N(v)\bigr)\le e^{D_N+12t}-1.
+\]
+Subtract \(R_{N+1}(z)=zQ_N(v)\) from \(cQ_N(w)\). Since
+\(1+t\le e^t\), we obtain
+\[
+ D_{N+1}+cD_N
+ \le (1+t)(e^{D_N+12t}-1)+tR_{N+1}(z)
+ \le e^{D_N+13t}-1 .
+\]
+The term \(cD_N\) comes from the branches omitted at roots with
+one child.
+
+We claim \(D_N\le\eta\) for every \(N\). Indeed \(D_0=0\). If
+\(D_N\le\eta\), then \(u=D_N+13t\le z/4\). In this range
+\(e^u\le1/(1-u)\le1+(1+z/2)u\). Since \(c\ge z\),
+\[
+        D_{N+1}\le(1-z/2)D_N+26t\le\eta .
+\]
+Now \eqref{unary} and \(c<1\) give \(F_{N+1}(c,w)\le R(z)+2\eta\)
+for every \(N\). Let \(N\to\infty\).
+\end{proof}
+
+\begin{lemma}\label{tilt}
+For each integer \(d\ge1\) there are \(0<z<r\) and \(\lambda,\beta>1\)
+such that
+\begin{equation}\label{parameters}
+       \beta^d\le\lambda,\qquad z\lambda<1,\qquad z\beta>r,
+       \qquad F(z\lambda,w)<1,
+       \quad w(T)=z^{|T|}\lambda^{g(T)} .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Put \(K=2^{d+1}\), \(C=200K/r\), and choose \(0<u<1/2\) so small that
+\(Cu<r/20\) and \(4C^2u<r\). Take
+\[
+            z=r(1-u),\qquad \beta=1+2u,\qquad \lambda=1+Ku .
+\]
+Then \(z\beta=r(1+u-2u^2)>r\). By the binomial theorem,
+\(\beta^d\le1+2u(2^d-1)\le\lambda\). Put \(\eta=Cu\) and \(t=Ku\).
+Since \(z>r/2\), we have \(\eta\le z/10\) and \(100t\le z\eta\).
+In particular \(z\lambda<1\). Lemmas~\ref{gap} and~\ref{moment} give
+\[
+    2\eta<\sqrt{ru}=\sqrt{r-z}\le1-R(z),\qquad
+    F(z\lambda,w)\le R(z)+2\eta<1 .
+\]
+\end{proof}
+
+\begin{proof}[Proof of \pref{many}]
+Choose \(z,\lambda,\beta\) as in \lref{tilt}. For \(L\ge1\) put
+\(w_L(T)=z^{|T|}\lambda^{b_{L,0}(T)}\).
+For each \(T\) these weights eventually equal \(w(T)\) in
+\eqref{parameters}. A stop at the root can only decrease the count.
+Thus \(w_L\) satisfies \eqref{weight-bounds} with \(c=z\lambda\). By \lref{stability},
+\(\sum_T w_L(T)\le1\) for all sufficiently large \(L\).
+
+Fix such an \(L\) and put \(w_{L,j}(T)=z^{|T|}\lambda^{b_{L,j}(T)}\).
+With a delay of \(j+1\), the search visits the root and starts
+again in each branch with a delay of \(j\). Thus
+\[
+                   w_{L,j+1}(T)=z\lambda\,w_{L,j}^*(T).
+\]
+Each \(w_{L,j}(T)\le(z\lambda)^{|T|}\le z\lambda<1\). Starting with
+\(w_{L,0}=w_L\), \lref{products} therefore gives
+\(\sum_T w_{L,j}(T)<\infty\) for every \(j\ge0\).
+Take \(y=z\beta>r\). Whenever \(|T|<d b_{L,j}(T)\), we have
+\[
+          y^{|T|}\le z^{|T|}(\beta^d)^{b_{L,j}(T)}
+                   \le w_{L,j}(T).
+\]
+This proves \eqref{visit-goal}.
+\end{proof}
+
+\subsection{The exceptional unrooted classes}\label{finish}
+
+
+\begin{proof}[Proof of \tref{main}, assuming \pref{two}]
+Apply \pref{few} to the tree \(H\) in Figure~\ref{fig:H}, obtaining
+\(a\) and \(y_1>r\). Take \(d\) from \pref{two} for this \(a\),
+then \(y_2>r\) and \(L\) from \pref{many} with delay three. Fix
+the corresponding \(N_0\) in \pref{two}.
+
+If \(T\in\Bstar\), the root satisfies \((*)\) but cannot receive zero.
+Thus \pref{two} implies that \(|T|<N_0\) or at least one inequality
+in \eqref{tests-eq} fails. For \(z=\min\{y_1,y_2,3/5\}>r\), we obtain
+\[
+ \sum_{T\in\Bstar}z^{|T|}
+ \le \sum_{|T|<N_0}z^{|T|}
+      +\sum_{a h(T)<|T|}y_1^{|T|}
+      +\sum_{|T|<d b_{L,3}(T)}y_2^{|T|}<\infty .
+\]
+Since \(z+z^2\le 3/5+(3/5)^2=24/25<1\), \lref{prune} gives
+\eqref{wanted}. Proposition~\ref{goal}
+bounds the exceptional proportion. The inclusions
+\(\Z_n\subseteq\G_n\subseteq\U_n\) give the remaining inequalities
+in \eqref{chain}, and both limits follow.
+\end{proof}
+
+\section{Labelling the tree with zero at the root}\label{placement}
+
+Once the rest of the tree is labelled, each pendant path must use
+two of the remaining labels and two of the remaining lengths.
+We first describe exactly when this can be done.
+
+\subsection{The last paths}
+A \emph{pendant path} \(axy\) will mean a path of length two with
+\(\deg_T(x)=2\) and \(\deg_T(y)=1\). We call \(a\) its attachment
+vertex. Fix \(p\) vertex-disjoint pendant paths and delete the
+middle vertex and the leaf of each. Denote the remaining subtree
+by \(C\), and put \(m=|T|-1\). A partial labelling is \emph{valid}
+if it uses distinct labels from \(\{0,\ldots,m\}\) and the edges
+with both ends labelled have distinct lengths.
+
+Given a valid labelling of \(C\), let \(A\) be the set of labels of
+the \(p\) attachment vertices. Let \(P\) be the unused labels and \(D\)
+the unused lengths in \(\{1,\ldots,m\}\). Since \(C\) has \(m-2p\)
+edges,
+\begin{equation}\label{balance}
+                     |A|=p,\qquad |P|=|D|=2p.
+\end{equation}
+We call any triple of sets with these sizes \emph{balanced}, allowing
+\(p=0\). We always require \(A\cap P=\varnothing\). A length is
+distinguished from a vertex label even if the two integers are equal.
+
+For \(a\in A\) and distinct \(x,y\in P\), consider
+\begin{equation}\label{path}
+                  (a\,;\ x,y\,;\ |a-x|,|x-y|).
+\end{equation}
+We require the two lengths to be distinct members of \(D\). By a
+\emph{partition into paths} of \((A,P,D)\) we mean a collection of
+such rows using every element of each part exactly once. Regarding
+each row as a five-element subset of the disjoint union of \(A,P,D\)
+gives a hypergraph. A partition into paths is a perfect matching
+in this hypergraph.
+
+\begin{lemma}\label{restore}
+Let \(o\) be a vertex of \(C\), and let \(f\) be a valid labelling
+of \(C\) with \(f(o)=0\). If \((A,P,D)\) has a partition into paths,
+then \(T\) has a graceful labelling that agrees with \(f\) on \(V(C)\).
+\end{lemma}
+\begin{proof}
+For each attachment vertex, take the unique row whose first entry
+is its label. Give the middle vertex of the path the label \(x\)
+and the leaf the label \(y\), as specified by that row. Each label
+in \(P\) and each length in \(D\) occurs exactly once. The two edges
+of each path are the only edges incident with its two new vertices.
+Thus the extended labelling uses every label and every length once.
+\end{proof}
+
+For example, suppose the first three vertices of \(P_5\), in order,
+have labels \(0,4,1\). Their two edges have lengths \(4,3\). Thus
+\(A=\{1\}\), \(P=\{2,3\}\) and \(D=\{1,2\}\). The row
+\((1\,;\ 3,2\,;\ 2,1)\) gives the graceful labelling \(0,4,1,3,2\).
+Interchanging the two new labels would repeat length \(1\).
+
+\subsection{The hypotheses on the tree}
+
+For a vertex set \(S\), let \(B_i(S)\) denote the set of vertices at
+distance at most \(i\) from \(S\), with \(B_i(\varnothing)=\varnothing\).
+All degrees and distances in what follows are measured in the original
+tree \(T\).
+
+\begin{proposition}\label{place}
+Let \(k\ge10\) and \(s>100\) be integers. There is an integer
+\(d\ge s\) such that the following holds for each fixed integer
+\(L\ge1\) and all sufficiently large \(n\). Let \(T\) be a tree on
+\(n\) vertices whose root \(o\) satisfies \((*)\). Put
+\[
+                  p=\fl{n/s},\qquad b=\fl{n/d}.
+\]
+Suppose there are sets \(W,I,Q\subseteq V(T)\) with the following
+properties.
+\begin{enumerate}
+\item At most \(b\) vertices lie outside \(W\). The components of
+\(T[W]\) have order at most \(L\), \(W\cap B_3(\{o\})=\varnothing\),
+and each vertex of degree greater than \(k\) outside \(W\) has at most
+one neighbour in \(W\).
+\item The set \(I\subseteq W\) consists of \(p\) attachment vertices
+of pendant paths. The set \(Q\), disjoint from \(I\), consists of
+\(b\) vertices of degree at least eight.
+\item The vertices in \(I\cup Q\) are pairwise at distance greater
+than \(12\), and each is at distance greater than \(12\) from \(o\).
+Every vertex of \(B_{12}(I\cup Q)\) has degree at most \(k\).
+\end{enumerate}
+Then \(T\) has a graceful labelling with zero at \(o\).
+\end{proposition}
+
+\begin{proof}[Deduction of \pref{two} from \pref{place}]
+Fix \(a\) and apply \pref{place} with \(k=10\) and \(s=101a\).
+This determines \(d\) before we choose \(L\). Let \(W\) be the set of
+vertices left unvisited by the rule with delay three. By \eqref{W}
+and \eqref{tests-eq}, at most \(b\) vertices lie outside \(W\), and
+(i) holds. Since \(d\ge s\), we have \(b\le p\) and
+\[
+                p+2b\le3p\le 3n/(101a)\le n/a\le h(T).
+\]
+In every copy of \(H\) mark the vertex \(v_{12}\) in
+Figure~\ref{fig:H}. Discard a copy if its root is outside \(W\).
+At most \(b\) copies have been discarded. Every remaining copy lies
+entirely in \(W\), since every descendant of an unvisited vertex is
+unvisited. The marked vertex has degree nine and is the attachment
+vertex of a pendant path. Its ball of radius \(12\) lies in the copy,
+and every vertex in this ball has degree at most ten. Distinct copies
+are disjoint, and none contains \(o\). We can therefore take \(p\)
+of the remaining marks for \(I\) and \(b\) others for \(Q\). This
+gives (ii) and (iii), and \pref{place} applies.
+\end{proof}
+
+\subsection{The partial labelling}
+
+Keep the notation and hypotheses of \pref{place}. Put \(q=1/s\).
+Thus \(p=\fl{qn}\) and \(b\le p\). For each \(a\in I\), choose one
+pendant path \(axy\) and delete \(x\) and \(y\) to obtain \(C\).
+The paths are disjoint by (iii).
+Let \(Z\) be the set of five vertices labelled in \sref{tests}.
+Select \(I_0\subseteq I\) of size \(b\) and put
+\begin{equation}\label{forest}
+            F=(V(C)\cap W)\setminus B_3(Q\cup I_0).
+\end{equation}
+The components of \(T[F]\) have at most \(L\) vertices. Since a ball
+of radius three about a vertex of \(Q\cup I_0\) contains at most
+\((k+2)^3\) vertices, we have
+\begin{equation}\label{loss}
+    |V(C)\setminus F|\le b+2b(k+2)^3\le 3(k+2)^3b.
+\end{equation}
+Furthermore, if \(v\in V(C)\setminus F\) has degree greater than \(k\),
+it must lie outside \(W\). It has at most one neighbour in \(F\).
+
+For a set \(P_*\) of labels, a set \(D_*\) of positive lengths and
+a set \(\mathcal N\) of labels, write
+\[
+ \mathcal C(\mathcal N)=\{x\in P_*:\ |x-i|\in D_*\ (i\in \mathcal N),\
+               |x-i|\ne|x-j|\ (i,j\in \mathcal N,\ i\ne j)\}.
+\]
+If the labelled neighbours of a vertex carry the labels in
+\(\mathcal N\), then every \(x\in\mathcal C(\mathcal N)\) gives its
+new edges distinct lengths in \(D_*\). During the greedy step we
+must also exclude labels and lengths already used.
+
+\begin{lemma}\label{prep}
+For each \(k\ge10\) and \(s>100\) there is a \(d\ge s\) for which
+the following assertion holds for every fixed \(L\) and all sufficiently
+large \(n\). Let \(T,W,I,Q\) satisfy the hypotheses of \pref{place}.
+One can choose the pendant paths, \(Z\) and \(I_0\) as above, extend
+the labelling of \(Z\) to a valid labelling \(f\) of a set \(Y\)
+with \(Z\subseteq Y\subseteq V(C)\), and choose sets \(P_*\) of unused
+labels and \(D_*\) of unused lengths so that
+\begin{enumerate}
+\item \(|Y|\ge |F|-b\), and \(Y\subseteq Z\cup F\cup B_2(I\cup Q)\).
+Each component of \(T[F]\) is either contained in \(Y\) or disjoint
+from \(Y\).
+\item For every \(\mathcal N\) with \(|\mathcal N|\le k\),
+\(\displaystyle |\mathcal C(\mathcal N)|>32(k+2)^5b\).
+\item For every valid extension of \(f\) to \(C\) using only labels
+from \(P_*\) on new vertices and lengths from \(D_*\) on newly
+labelled edges, the resulting \((A,P,D)\) admits a partition into paths.
+\end{enumerate}
+\end{lemma}
+
+In \sref{estimates} we prove \lref{prep} by randomly colouring the
+labels and lengths of a fixed tree with a fixed root. Part (ii)
+lets us finish labelling \(C\) greedily. Part (iii) applies whichever
+of the permitted choices we make, so the partition into paths can
+wait until \(C\) is fully labelled.
+
+\begin{proof}[Proof of \pref{place} from \lref{prep}]
+Order the unlabelled vertices of \(C\) by nondecreasing distance from
+\(o\), breaking ties arbitrarily. We claim that each vertex has at
+most \(k\) previously labelled neighbours when its turn comes.
+
+It suffices to check a vertex \(v\) of degree greater than \(k\).
+No neighbour of \(v\) belongs to \(B_2(I\cup Q)\), by (iii).
+If \(v\in F\), its entire component in \(T[F]\) was left unlabelled,
+so it has no neighbour in \(F\cap Y\). If \(v\notin F\), it has at
+most one such neighbour by the observation after \eqref{loss}.
+There are at most five neighbours in \(Z\). Among the vertices
+outside \(Y\), only the parent of \(v\) can precede it and be adjacent
+to it. Thus even a vertex of degree greater than \(k\) has at most
+\(5+1+1\le k\) earlier neighbours.
+
+Let \(h=|V(C)\setminus Y|\). By \eqref{loss} and \lref{prep}(i),
+\(h\le3(k+2)^3b+b\). At most \(kh\) new edges receive lengths,
+by counting each edge at its later endpoint. At any step, let \(\mathcal N\)
+be the set of labels on earlier neighbours. At most \(h\) candidates
+have been used as labels. A length \(d'\) already spent in the greedy
+step forbids at most \(2|\mathcal N|\) further candidates, since
+\(|x-i|=d'\) has at most two solutions for each \(i\in \mathcal N\).
+In total at most
+\[
+             h+2k\cdot kh\le(1+2k^2)(3(k+2)^3+1)b
+                           \le32(k+2)^5b
+\]
+candidates are forbidden. Part (ii) supplies a choice. Its incident
+lengths to earlier neighbours are distinct by definition of
+\(\mathcal C(\mathcal N)\). Repeating the argument labels all of \(C\).
+Part (iii) partitions the unused labels and lengths among the
+\(p\) paths. Lemma~\ref{restore} extends the labelling to \(T\).
+\end{proof}
+
+\section{The two matching arguments}\label{estimates}
+
+Two matchings enter the proof of \lref{prep}. One labels most of
+the small components. The other completes the pendant paths with
+the labels and lengths left over. We study the second matching
+first, to determine what the first must leave available.
+
+\subsection{Fractional matchings and rounding}\label{round-sub}
+
+We index the edges of a finite hypergraph, allowing different indices
+for the same set of vertices. For nonnegative edge weights \(w_e\),
+the \emph{load} at \(i\) is \(\sum_{e\ni i}w_e\).
+A \emph{fractional matching} has all loads at most one. It is
+\emph{perfect} if every load is one. With integral weights the edges
+of positive weight form a matching.
+
+Take the path on six vertices and label its two
+central vertices \(0,4\), in that order. The four remaining labels and
+the four remaining lengths form the same set of integers
+\(\{1,2,3,5\}\). Consider the following four possible rows of
+\eqref{path}.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Row & Attachment label & New labels in order & New lengths in order\\
+\midrule
+\(e_1\)& \(0\) & \(5,2\) & \(5,3\)\\
+\(e_2\)& \(4\) & \(3,1\) & \(1,2\)\\
+\(e_3\)& \(0\) & \(5,3\) & \(5,2\)\\
+\(e_4\)& \(4\) & \(1,2\) & \(3,1\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each object occurs twice. For example, label \(2\) occurs in
+\(e_1,e_4\), whereas length \(2\) occurs in \(e_2,e_3\).
+Giving each row weight \(1/2\) makes every load one.
+Add \(1/2\) to the weights of \(e_1,e_2\) and subtract \(1/2\)
+from those of \(e_3,e_4\). Every load stays one, and the two
+surviving rows give \(2,5,0,4,3,1\). The opposite changes give
+\(3,5,0,4,1,2\).
+
+A triangle shows why exact rounding can fail. Giving its three
+edges weight \(1/2\) makes every load one, whereas a matching covers
+at most two vertices. The following lemma gives an approximation
+when the total weight on each pair of vertices is small.
+
+\begin{lemma}[Rounding]\label{round}
+Fix an integer \(j_0\ge1\) and numbers \(k_0\ge1\), \(C_0>0\) and
+\(\varepsilon>0\). There is a constant \(A\), depending only on
+these parameters, with the following property. Let \(w\) be a
+fractional matching in a hypergraph on at most \(N\) vertices, where \(N\ge1\), with
+nonempty edges of size at most \(k_0\). Suppose \(B_0\ge0\) and
+\[
+ p_{ii'}:=\sum_{e\ni i,i'}w_e\le B_0/N\quad(i\ne i'),
+ \qquad N\ge A(1+B_0).
+\]
+For any functions \(c_1,\ldots,c_{j_0}\) on the edges with values in
+\([0,C_0]\), there is a matching \(M\) such that
+\[
+ \left|\sum_{e\in M}c_j(e)-\sum_e w_e c_j(e)\right|
+       \le\varepsilon N\qquad(1\le j\le j_0).
+\]
+\end{lemma}
+\begin{proof}
+At each vertex \(i\) add a singleton of weight
+\(1-\sum_{e\ni i}w_e\) and value zero for each objective. All loads
+are now one. Neither the pair weights nor the sums to be approximated
+have changed. We may discard these singletons at the end.
+
+Apply Appendix~\ref{drift} to \(c_j/C_0\) with \(T=2C_0/\varepsilon\).
+The estimate \eqref{target} and \(\sum_e w_e\le N\) bound the error by
+\(C_0(\sqrt{CN}+e^{-T}N)\). In that estimate \(C=C(B_0)\) is
+affine in \(B_0\) with nonnegative coefficients. Thus
+\(C\le C(1)(1+B_0)\), where
+\(C(1)\) denotes its value at \(B_0=1\). Take \(A=T^2C(1)\) and use
+\(e^{-T}\le1/T\).
+\end{proof}
+
+\paragraph{Prescribed colours.}
+In \sref{first} each vertex \(i\) independently receives a colour
+\(c\) from a fixed finite set, with probability \(p_i(c)\).
+Each edge \(e\) requests a colour \(c_e(i)\) at each \(i\in e\).
+Suppose that the probability of any requested colour is at least
+a fixed \(p_*>0\), that \(B_0\) is fixed, and that for some fixed \(\eta>0\)
+\[
+       \sum_{e\ni i:\ c_e(i)=c} w_e\le(1-\eta)p_i(c)
+                       \qquad\text{for all }i,c.
+\]
+Then, with probability tending to one, the matching in \lref{round}
+can be chosen to meet every request of its edges.
+
+Indeed, retain \(e\) if all its requests are met and give it weight
+\(w_e/\prod_{i\in e}p_i(c_e(i))\). The expected weight, counting
+discarded edges as zero, is \(w_e\). Conditional on the colour at
+\(i\), the expected load there is at most \(1-\eta\). Changing one
+other colour alters this load by at most \(p_*^{-k_0}B_0/N\).
+Changing any one colour alters a weighted objective by at most
+\(C_0p_*^{-k_0}\), since the original load is at most one.
+The bounded differences inequality and a union bound show that,
+except with probability exponentially small in \(N\), all loads
+are at most one and every objective changes by at most
+\(\varepsilon N/2\). Apply \lref{round} to the retained edges with
+\(B_0\) replaced by \(p_*^{-k_0}B_0\) and error \(\varepsilon N/2\).
+
+\subsection{The sets left for the pendant paths}\label{interval-sub}
+
+Let \(0<q<1/100\). Independently colour each label in
+\(\{0,\ldots,m\}\) with one of three colours, denoted by \(0,1,2\),
+with probabilities \(q,2q,1-3q\), respectively. Colour the lengths
+\(1,\ldots,m\) by the same rule, independently of the labels and of
+one another. The label zero, like any other, can receive any colour.
+
+For \(0<\xi<1\) put \(J=\cl{\xi m}\).
+Let \(A_0,P_0\) be the labels of colours \(0,1\), respectively, and let
+\(D_0\) consist of the lengths of colour \(1\) in \(\{1,\ldots,m-J\}\).
+The partial labelling will change these sets. Near the ends of the
+label interval even a few changes can matter. The only pairs of
+labels a distance \(m-t\) apart are
+\[
+                    \{x,x+m-t\},\qquad 0\le x\le t.
+\]
+Removing the labels \(0,\ldots,t\) would make the length \(m-t\)
+impossible, however many other labels remained available.
+
+The \emph{depth} of a label \(x\) is \(\min(x,m-x)\), and that of a
+length \(d'\) is \(m-d'\). Consider as coordinates all labels and the
+lengths from \(1\) to \(m-J\). Recolouring one label counts as one
+change, including a change directly from colour \(0\) to colour \(1\).
+For \(\rho>0\), say that \((A,P,D)\) is obtained by \emph{permitted
+changes of size \(\rho\)} if it is given by the preceding colour rule
+after changing a set \(E\) of coordinates with
+\begin{equation}\label{edit}
+ |E|\le3\rho m,\qquad
+ |\{i\in E:\operatorname{depth}(i)\le t\}|\le5\rho t
+                       \quad(J\le t\le m).
+\end{equation}
+All bounds on \(t\) here and below apply to integers.
+Thus \(D\subseteq\{1,\ldots,m-J\}\). The colours of longer lengths play no part in this definition.
+
+\begin{lemma}[Completion of the pendant paths]\label{exact}
+For every \(0<q<1/100\) there is \(\rho=\rho(q)>0\) such that for
+each fixed \(0<\xi<\rho\) the following event has probability tending
+to one as \(m\to\infty\). Every balanced triple obtained by permitted
+changes of size \(\rho\) has a partition into paths.
+\end{lemma}
+
+In the proof, \(U\) denotes the disjoint union of the parts \(A,P,D\).
+For \(S\subseteq U\), its \emph{profile} is the triple of counts
+\((|S\cap A|,|S\cap P|,|S\cap D|)\), with the three parts distinguished
+as in \sref{placement}. We call \(S\) balanced if its profile is
+\((s,2s,2s)\) for some integer \(s\ge0\).
+
+We use two estimates for the same random colouring.
+The first yields a matching that covers all but a small fraction of
+the objects. The second allows us to cover those that remain.
+We set aside the objects for the second estimate before rounding.
+They must accommodate any small balanced set that rounding leaves
+uncovered.
+
+\paragraph{Fractional weights.}
+Put \(n=m+1\). For each fixed \(q\) choose \(\rho>0\) small enough
+for both estimates below. With probability tending to one, every
+balanced triple obtained by permitted changes of size \(4\rho\)
+has a perfect fractional matching on the rows \eqref{path}, with
+weight at most \(C/n^2\) on each row. The constant \(C\) depends only
+on \(q,\xi\). We allow \(4\rho\) here because setting aside objects
+for the second estimate will change the three sets again.
+An explicit choice is obtained by putting \(\tau=(q^5/10^7)^4/10^9\) and taking
+\[
+ \rho=\min\left\{\frac{\tau^2}{4},\
+        \frac{q^4\tau^{11}}{4\cdot10^8},\
+        \frac{q^5}{40000},\frac{q^2}{100}\right\}.
+\]
+In particular \(4\rho\le q^4\tau^{11}/10^8\), the bound needed after
+setting aside the reserve.
+
+Let \(M\) be the incidence matrix of the admissible paths
+\eqref{path}. Each column represents a path and each row an
+object in \(A,P,D\). A path uses one object of \(A\) and two each
+of \(P\) and \(D\). Thus any weights with sum \(s\) give total
+loads \(s,2s,2s\) on the three parts. These identities allow us to
+correct the load at each object.
+
+\begin{lemma}[Correction of the weights]\label{correct}
+Suppose the profile of \(U\) is \((s,2s,2s)\). Let \(w\) and \(v\)
+be real vectors indexed by the columns of \(M\), where \(w\ge0\) and
+\(\sum_e v_e=1\). Suppose that, outside a set \(O\subseteq U\),
+\(Mw=\mathbf1\) and \(Mv=0\). Let \(a,\delta,\mu\) be nonnegative
+numbers such that
+\[
+ \|Mv\|_\infty\le a,\qquad \|Mw-\mathbf1\|_\infty\le\delta,
+ \qquad \left|s-\sum_e w_e\right|\le\mu .
+\]
+Write \(\pi(i)\) for the part containing \(i\). For each \(i\in O\),
+suppose there is a signed vector \(u_i\) with
+\(Mu_i=\mathbf e_i-t_{\pi(i)}\), where \(\mathbf e_i\) is the unit
+vector at \(i\) and \(t_j\) depends only on the part \(j\).
+If for every column \(e\)
+\begin{equation}\label{cost}
+ \mu |v_e|+(\delta+\mu a)\sum_{i\in O}|(u_i)_e|
+          \le w_e,\qquad 2w_e\le C/n^2,
+\end{equation}
+then there is a perfect fractional matching with each weight at most
+\(C/n^2\).
+\end{lemma}
+\begin{proof}
+Put \(\Delta=s-\sum_e w_e\) and \(h=\mathbf1-M(w+\Delta v)\).
+Then \(h\) vanishes outside \(O\), and \(\|h\|_\infty\le\delta+\mu a\).
+Since the weights \(w+\Delta v\) sum to \(s\), the sum of \(h_i\) in
+each part is zero. Consequently
+\[
+ M\sum_{i\in O}h_i u_i
+ =h-\sum_j t_j\sum_{\substack{i\in O\\\pi(i)=j}}h_i=h.
+\]
+Thus \(w+\Delta v+\sum_{i\in O}h_i u_i\) has every load equal to one.
+By \eqref{cost}, the change in the weight of column \(e\) has absolute
+value at most \(w_e\). Its new weight therefore lies in \([0,2w_e]\).
+\end{proof}
+
+To construct the corrections, first distribute the deficit at each
+object outside \(O\) over paths whose other four objects lie in \(O\).
+Inside \(O\), two admissible paths that differ in just one object
+have column difference \(\mathbf e_i-\mathbf e_j\). Adding two such
+differences through a common intermediate object and averaging over
+the choices gives \(\mathbf e_i-t_{\pi(i)}\). The count needed in
+\eqref{cost} is the total contribution at each individual column.
+
+\paragraph{An integral matching with a small remainder.}
+There are at most \(3n\) objects. Fixing two of them in different
+slots of \eqref{path} leaves at most \(80n\) possible rows. To see
+this, allow twenty ordered choices of slots and orient each of the two
+differences in at most two ways. With orientations fixed, any two of
+the five linear forms
+\[
+                         a,\ x,\ y,\ a-x,\ x-y
+\]
+are independent, and one of the three label coordinates can be chosen
+as a free coordinate. There are at most \(n\) values for it. Thus the
+weight on any pair is at most \(80C/n\). Applying \lref{round} to the
+constant objective one, with scale \(3n\) and error \(\zeta/3\),
+gives a matching leaving at most \(5\zeta n\) objects uncovered,
+for any fixed \(\zeta>0\) and sufficiently large \(n\). The uncovered
+set is balanced, since every row used has profile \((1,2,2)\).
+
+\paragraph{The reserve.}
+For fixed \(q,\xi\) a constant \(\zeta>0\)
+can be chosen so that, with probability tending to one, the following
+holds for every triple in \lref{exact}. From its set of objects \(U\)
+one can set aside disjoint sets \(X,Q'\) and choose an integer
+\(\ell\ge 44\zeta n/5\) with the following properties.
+\begin{enumerate}
+\item \(V=U\setminus(X\cup Q')\) is balanced and is obtained by
+permitted changes of size \(4\rho\).
+\item For every subset \(B'\subseteq Q'\) of profile
+\((\ell,2\ell,2\ell)\), the set \(X\cup(Q'\setminus B')\)
+has a partition into paths.
+\item Let \(W'\subseteq V\) be balanced with \(|W'|\le5\zeta n\).
+For any \(i\in W'\) and any forbidden set of fewer than \(4|W'|\)
+members of \(Q'\), four other members of \(Q'\) form a row with
+\(i\) and avoid the forbidden set. Also, after forbidding any fewer
+than \(5\ell\) members of \(Q'\), a whole row remains in \(Q'\).
+\end{enumerate}
+Part (ii) lets us choose \(B'\) after we know which members of
+\(Q'\) we need for the uncovered objects. The construction gives
+\(|X\cup Q'|\le\rho J\). Setting these objects aside adds at most
+\(\rho J\le\rho t\) changes at any depth \(t\ge J\), as required in (i).
+
+\paragraph{The auxiliary bipartite graph.}
+To see how the construction allows us to omit a prescribed set
+\(B'\) in (ii), consider first the two rows
+\[
+            (1\,;\ 3,6\,;\ 2,3),\qquad (8\,;\ 6,3\,;\ 2,3).
+\]
+They use the same two new labels and the same two lengths. Only the
+attachment label changes. In general, if \(a+c=x+y\), then
+\(|a-x|=|c-y|\). Thus interchanging \(x,y\) permits the replacement
+of \(a\) by \(c\) whenever the two rows are admissible.
+
+Treat one part of \(Q'\) at a time. Denote that part by \(S\) and
+the number to be omitted by \(b'\), which is \(\ell\) or \(2\ell\).
+Use an auxiliary set \(R\) of objects in the same part, disjoint from
+\(S\), with \(|R|\ge2|S|\) and \(|S|\ge\max\{1,2b'\}\).
+Put \(r=|R|+|S|-b'\). We use a bipartite graph with
+\(r\) left vertices, right vertex set \(R\cup S\), and at most
+\(96r\) edges. It has a perfect matching after the deletion of
+\emph{any} \(b'\) members of \(S\).
+
+To each left vertex \(i\) assign a set \(U_i\) of four objects. For
+each edge \(ij\) the construction provides a set \(H_{ij}\) such that
+both
+\[
+                  H_{ij}\quad\text{and}\quad
+                  H_{ij}\cup U_i\cup\{j\}
+\]
+can be partitioned into paths. The sets \(U_i,H_{ij}\) are pairwise
+disjoint and avoid \(R\cup S\). The graph and these sets can all be
+chosen before the \(b'\) vertices to be omitted are specified.
+
+Delete the specified members of \(S\) and take a perfect matching
+in the remaining graph. On a matched edge \(ij\), partition
+\(H_{ij}\cup U_i\cup\{j\}\). On every other edge of the original
+graph, partition \(H_{ij}\) alone. Thus every \(H_{ij}\), every
+\(U_i\), and every remaining right vertex is used exactly once.
+Applying this construction in the three parts proves (ii). The
+auxiliary sets \(R,U_i,H_{ij}\) together constitute \(X\).
+
+\begin{proof}[Proof of \lref{exact}]
+The two estimates hold together with probability tending to one.
+Fix such a colouring and any balanced triple as in the lemma. Choose
+\(X,Q'\) as above. By (i) the fractional matching estimate applies to
+\(V\). Rounding it leaves a set \(W'\) of at most \(5\zeta n\)
+objects, of profile \((t,2t,2t)\). Then \(t\le\zeta n\) and
+\(4t\le\ell\). Complete each of its \(5t\) members separately by
+four as yet unused members of \(Q'\). At each choice fewer than
+\(4|W'|\) members are forbidden. These \(5t\) rows together have
+profile \((5t,10t,10t)\), so the part used from \(Q'\) has profile
+\((4t,8t,8t)\).
+
+Choose \(\ell-4t\) more disjoint rows entirely in the unused part of
+\(Q'\), using (iii). Before each such choice fewer than \(5\ell\)
+members have been used. The subset \(B'\) used from \(Q'\) now has
+profile \((\ell,2\ell,2\ell)\). Apply (ii) to partition the rest.
+All the rows just constructed are disjoint from the matching on
+\(V\setminus W'\). Their union gives the required partition.
+\end{proof}
+
+\subsection{The choice of constants and the greedy step}\label{constants}
+
+Return to the tree in \lref{prep}. Let \(q=1/s\) and
+take the tolerance \(\rho\) used in \lref{exact}. Define
+\[
+      K_0=32(k+2)^5,\qquad \theta=(2q)^{k+1}/16 .
+\]
+Choose an integer \(d\) so large that
+\begin{equation}\label{d-eq}
+ d\ge s,\qquad K_0/d\le\theta,\qquad
+                          K_0/d\le\rho/10000 .
+\end{equation}
+These inequalities ensure \(b\le p\), provide enough choices for
+the greedy step and bound the changes it makes. In particular \(d\)
+is independent of \(L\). Now fix \(L\), put \(p=\fl{qn}\) and
+\(b=\fl{n/d}\), and use \(W,I,Q,F,I_0\) from \sref{placement}.
+For large \(n\) we have \(b\ge1\).
+
+Put \(\sigma=1/(2d)\), choose
+\(0<\beta\le\min\{\sigma/4,1/100\}\), and take an integer \(M\)
+with \(M\beta\ge1\). Choose positive constants \(\xi,\alpha,\delta\),
+in that order, satisfying
+\begin{align*}
+ &\xi<\rho,\qquad 100\cdot2^M\xi\le\sigma,\\
+ &10000\alpha\le\min\{\xi,\rho\xi\},\\
+ &\delta\le\sigma,\qquad 2000\delta\le\rho\xi,\qquad
+                         100000\delta\le q^2\alpha .
+\end{align*}
+Take a fixed integer \(t_0\ge L\) with \(t_0+1\ge d\) and
+\(\delta(t_0+1)\ge1\). Finally take positive \(\gamma,\varepsilon\)
+with \(20000\gamma\le\delta\), \(210\gamma\le\xi\), and
+\(100\varepsilon\le\delta\). We shall use
+\[
+ J=\cl{\xi m},\qquad h_0=4+28\fl{\alpha n},\qquad
+                         w=21\fl{\gamma n}.
+\]
+For all sufficiently large \(n\), \(2000\le h_0\le J\),
+\(20J\le m\) and \(28\fl{\alpha n}\le b\).
+The cutoff for \(D_0\) is depth \(J\). We assign the \(h_0\) largest
+lengths in advance and use intervals of width \(w\) to place the
+remaining labels.
+
+Draw colours as in \sref{interval-sub}. Set
+\[
+ P_*=\{x\in P_0:n\le4x\le3n\},\qquad
+ D_*=\{d'\in D_0:4d'\le3n\}.
+\]
+Since \(20J\le m\), the cutoff in \(D_0\) does not remove a positive
+length \(d'\) with \(4d'\le3n\) when \(n\) is large.
+
+\begin{lemma}\label{candidates}
+With probability tending to one as \(n\to\infty\), every set
+\(\mathcal N\) of at most \(k\) labels satisfies
+\[
+                    |\mathcal C(\mathcal N)|>\fl{\theta n}\ge K_0 b .
+\]
+\end{lemma}
+\begin{proof}
+For a fixed \(\mathcal N\), omit from \(\{x:n\le4x\le3n\}\) all \(x\in \mathcal N\)
+and the midpoints of pairs in \(\mathcal N\). This excludes at most
+\(k+\binom{k}{2}\) integers. For every remaining \(x\), the
+distances to \(\mathcal N\) are positive, pairwise distinct and at most
+\(3n/4\). The probability that \(x\) and all these distances have
+colour \(1\) is \((2q)^{1+|\mathcal N|}\ge(2q)^{k+1}\). For large \(n\)
+there are at least \(n/8\) eligible integers, so the expected
+number of choices is at least \(2\theta n\).
+
+A change of one label colour affects at most one choice of \(x\).
+A change of one length colour affects at most \(2k\), since each
+prescribed distance from any one of the given labels has at most
+two solutions. By the bounded differences inequality, the probability
+of at most \(\theta n\) choices is at most \(2\exp(-c_{k,q}n)\)
+for some \(c_{k,q}>0\) depending only on \(k,q\).
+There are at most \((n+1)^k\) sets to consider, by listing their
+elements in increasing order and padding the list with a symbol
+outside the label set. A union bound proves the first inequality.
+The second follows from \eqref{d-eq} and the integrality of \(K_0b\).
+\end{proof}
+
+\subsection{A matching of labelled subtrees}\label{first}
+
+\paragraph{The largest lengths.}
+Put \(a_0=\fl{\alpha n}\), so \(h_0=4+28a_0\). Set aside \(28a_0\)
+vertices of \(Q\). We extend the labelling of \(Z\) defined in
+\sref{tests} to a set \(Z_0\) whose induced edges have lengths
+\(H_0=\{m-h_0+1,\ldots,m\}\). We must also leave many pairs of
+unused labels at each distance between \(m-J+1\) and \(m-h_0\).
+
+Write \(L(u)=c_-+u\) and \(R(u)=m-c_+-u\), where
+\((c_-,c_+)=(2,2)\) in the first row of \eqref{root-labels} and
+\((1,3)\) in the second. In both cases the only label already used
+in these two ranges, for \(0\le u\le 21a_0+10\), is \(L(1)\).
+Moreover
+\[
+                        R(v)-L(u)=m-4-u-v .
+\]
+Thus the same construction works in both cases.
+
+For \(0\le j<a_0\) and \(0\le i<28\), the table specifies an edge
+of length \(m-4-28j-i\). An entry \(L_d^s\) means that the centre
+has label \(L(7j+d)\) and the other endpoint has label
+\(R(21j+i-d)\). An entry \(R_d^s\) interchanges \(L\) and \(R\).
+We call the other endpoint the tip. The superscript \(s\) serves
+only to bound the number of edges at a centre.
+\begin{center}\footnotesize\setlength{\tabcolsep}{3.3pt}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}c*{14}{c}@{}}
+\toprule
+\(i\)&0&1&2&3&4&5&6&7&8&9&10&11&12&13\\
+\midrule
+\(j=0\)&\(L_{0}^{7}\)&\(L_{0}^{6}\)&\(R_{0}^{7}\)&\(L_{0}^{5}\)&\(L_{0}^{4}\)&\(L_{0}^{3}\)&\(R_{2}^{7}\)&\(R_{2}^{6}\)&\(R_{2}^{5}\)&\(L_{3}^{7}\)&\(R_{2}^{4}\)&\(L_{3}^{6}\)&\(L_{0}^{2}\)&\(L_{0}^{1}\)\\
+\(j>0\)&\(R_{-5}^{0}\)&\(L_{0}^{0}\)&\(R_{0}^{0}\)&\(L_{0}^{1}\)&\(R_{-5}^{1}\)&\(L_{0}^{2}\)&\(L_{-4}^{0}\)&\(L_{3}^{3}\)&\(R_{7}^{3}\)&\(L_{3}^{4}\)&\(R_{2}^{3}\)&\(R_{0}^{1}\)&\(L_{0}^{3}\)&\(R_{7}^{4}\)\\
+\midrule
+\(i\)&14&15&16&17&18&19&20&21&22&23&24&25&26&27\\
+\midrule
+\(j=0\)&\(L_{3}^{5}\)&\(L_{0}^{0}\)&\(R_{7}^{7}\)&\(L_{7}^{7}\)&\(R_{7}^{6}\)&\(R_{7}^{5}\)&\(R_{2}^{3}\)&\(L_{3}^{4}\)&\(R_{9}^{7}\)&\(L_{3}^{3}\)&\(R_{9}^{6}\)&\(R_{9}^{5}\)&\(R_{7}^{4}\)&\(R_{7}^{3}\)\\
+\(j>0\)&\(L_{-4}^{1}\)&\(R_{-5}^{2}\)&\(L_{-4}^{2}\)&\(R_{2}^{4}\)&\(L_{7}^{4}\)&\(R_{0}^{2}\)&\(R_{7}^{5}\)&\(R_{9}^{5}\)&\(L_{7}^{5}\)&\(L_{10}^{5}\)&\(L_{7}^{6}\)&\(R_{9}^{6}\)&\(L_{7}^{7}\)&\(R_{9}^{7}\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In both rows \(0\le i-d<21\). Within a block, the values of
+\(i-d\) are distinct for tips on the same side. Tips in different
+blocks have offsets in disjoint intervals. Thus the tips all have
+different labels.
+The centre offsets modulo \(7\) belong to \(\{0,3\}\) on the left
+and \(\{0,2\}\) on the right. The only tip with one of the
+corresponding residues is \(R(0)\), at \((j,i)=(0,0)\).
+It is the centre of precisely one edge, at \((0,2)\).
+All offsets are nonnegative and \(L(1)\) never occurs.
+
+No superscript occurs twice at a centre. Within a block this
+follows by inspection. Suppose two entries in blocks \(j<k\) have
+the same centre and superscript. Their subscripts satisfy
+\(d-d'=7(k-j)>0\). But for a fixed side, superscript and residue
+modulo \(7\), the subscript in the row for positive block indices
+is at least as large as any other such subscript in the table.
+This contradicts \(d>d'\). Since the superscripts range from \(0\)
+to \(7\), at most eight edges have any given centre.
+
+The edges form disjoint stars except for the extra edge at the tip
+\(R(0)\) of the star centred at \(L(0)\). Place the star centres at
+distinct vertices among the \(28a_0\) set aside. Each has degree at
+least eight. At the centre labelled \(L(0)\), use the first two
+edges towards \(o\) for the extended arm, putting \(R(0)\) at the
+intermediate vertex.
+Separation ensures that the stars lie in disjoint balls of radius
+two with no edges between them or to \(Z\). The set \(L_0\) of
+labels now used lies outside the middle interval and has size at
+most \(5+56a_0\le\rho J/20\) for large \(n\).
+
+\paragraph{Pairs of unused labels.}
+For \(j>0\), the residues modulo \(21\) omitted by the tips at
+the two ends are, respectively,
+\[
+ R_-=\{0,3,4,7,10,14,17\},\qquad
+ R_+=\{0,2,7,8,9,14,16\}.
+\]
+Suppose \(h_0\le h\) and \(10h\le m\). At distances in
+\([9h/20,11h/20]\) from an end, neither a centre nor a tip from
+the first block can occur, since \(h_0\ge2000\) and the centre
+distances are at most \(7a_0+13\). Thus a label at such a distance
+is unused if its distance belongs to \(c_\pm+R_\pm\) modulo \(21\)
+for that end.
+
+Since \(R_-+R_+\) contains every residue modulo \(21\), choose
+\(a\in R_-\), \(a'\in R_+\) with \(a+a'\equiv h-4\pmod {21}\).
+For \(0\le j<\fl{h/840}\) put
+\[
+             x_j=c_-+21(\fl{h/42}+j)+a,\qquad y_j=m-h+x_j .
+\]
+Since \(h\ge2000\), we have
+\(9h/20\le h/2-21\le x_j\le h/2+h/40+23\le11h/20\).
+The same outer bounds hold for \(m-y_j=h-x_j\), whose residue is
+\(c_++a'\). Thus the pairs \(\{x_j,y_j\}\) avoid \(L_0\) and have
+length \(m-h\). They are disjoint, since the two intervals lie at
+opposite ends and the \(x_j\) are distinct.
+
+\paragraph{The hypergraph.}
+The next matching uses the components of \(T[F]\) and stars with
+eight leaves at the remaining vertices of \(Q\). At each such
+vertex choose eight neighbours to form the star. Call the components
+and the chosen stars \emph{pieces}. By \eqref{forest} and the
+separation in \pref{place}(iii), distinct pieces are disjoint and no
+edge joins them. They are also disjoint from \(Z_0\), with no edge
+to \(Z_0\).
+
+Each valid labelling of one piece that avoids the labels in \(L_0\)
+and the lengths in \(H_0\) defines a hyperedge. It contains
+\begin{enumerate}
+\item an index identifying the piece,
+\item the labels assigned to its vertices,
+\item the lengths of its edges.
+\end{enumerate}
+A matching chooses at most one labelling of each piece, since the
+corresponding hyperedges all contain its index. Together with the
+labelling already fixed on \(Z_0\), the chosen labellings form a
+valid partial labelling. On a piece, vertices in \(I\) require labels
+of colour \(0\), all other vertices require labels of colour \(2\),
+and lengths at most \(m-J\) must avoid colour \(1\). The labelling
+of \(Z_0\) was fixed before the colours were drawn.
+
+\paragraph{The weights of the placements.}
+The stars need labels near opposite ends of the interval to realise
+the largest lengths. Forest components also need some of those labels.
+To bound their combined use at each label, we average over \(M\)
+possible dividing points
+\(T_i=2^{i+1}J\), \(0\le i<M\). For each \(i\), the stars supply
+lengths of depth less than \(T_i\) and the forest components supply
+lengths of depth at least \(T_i\).
+
+Fix a dividing point \(T_i\). For each component of \(T[F]\), fix
+a bipartition. Choose the labels on the two sides at distances
+\(wj+a\) and \(wj+b'\) from opposite ends, respectively. Given \(j\),
+choose the offsets independently for all vertices, uniformly from
+\(0\le a<w\) on one side and \(0\le b'<2w\) on the other. Here \(j\)
+is uniform on the nonnegative integers satisfying
+\[
+               T_i\le 2wj,\qquad 2wj+4w+T_i\le2m.
+\]
+For a fixed \(a\), each equation
+\(2wj+a+b'=m\pm d'\) has at most one solution \((j,b')\).
+Consequently the probability of a prescribed positive length on a
+given edge is at most the reciprocal of \(w\) times the reciprocal
+of the number of admissible indices.
+
+For a star, choose one end of the label interval for its centre and use the opposite end
+for its eight leaves. The respective distances have the forms
+\(wj+a\) and \(3wj+b'\). Put \(v=4wj\). Use indices \(j\ge0\)
+satisfying
+\[
+ \begin{gathered}
+    h_0+20w\le v,\qquad v+16w\le T_i,\\
+    v+16w\le J\ \text{or}\ J\le v,\qquad
+    v+16w\le3h_0\ \text{or}\ 3h_0+16w\le v .
+ \end{gathered}
+\]
+For the chosen end of the centre, take \(a\) uniformly from
+\(c_\pm,\ldots,c_\pm+w-1\). If \(v<3h_0\), restrict this choice to
+\(a-c_\pm\) in \(R_\pm\) modulo \(21\). There are then \(w/3\)
+choices, since \(21\mid w\) and each residue set has seven members. Take each leaf offset \(b'\) independently
+and uniformly from \(0,\ldots,12w-1\). If there are \(r_*\) stars,
+assign to each choice of star, end and index the weight
+\[
+ \frac{w}{4r_*}
+ \begin{cases}
+  1,& v<J,\\
+  1-2q,& v\ge J .
+ \end{cases}
+\]
+The weight of each individual assignment is this quantity times its
+conditional probability. Here \(r_*=b-28\fl{\alpha n}>0\) for large
+\(n\), by the choice of \(\alpha\).
+
+For fixed \(a\) the equation for length \(m-h\) is \(4wj+a+b'=h\).
+If \(j\) ranges over all integers, the interval \(0\le b'<12w\)
+allows exactly three consecutive values of \(j\). Restrictions on \(j\) can
+affect this count near \(h_0,3h_0,J,T_i\). Exclude lengths whose depth
+is within \(40w\) of one of these four values. Each of the four intervals
+contains at most \(80w+1\) lengths, hence together at most \(400w\).
+Outside them, for \(h_0\le h<m\), the expected
+load at length \(m-h\) before deleting invalid assignments is at least
+\(1\) for \(h<J\) and at least \(1-2q-\rho/2000\) for \(h\ge J\).
+The combined load at any one label due to stars is at most \(11/12\).
+
+At label depth \(x\), stars contribute nothing when \(T_i\le x\),
+and forest components contribute nothing when \(2x<T_i\).
+Their contributions can therefore overlap only for \(x<T_i\le2x\).
+Since the dividing points double, at most one of them lies in
+\((x,2x]\).
+Write \(p_c\) for the probability of colour \(c\). At a given label
+of depth \(x\), the total weight of assignments requesting colour \(c\)
+is at most
+\[
+             p_c-\beta+\ind_{\{x<T_i\le2x\}}.
+\]
+Averaging gives at most \(p_c-\beta+1/M\le p_c\).
+Shrinking the weights by the factor \(1-\varepsilon\) leaves room for
+the fluctuation when the colours are drawn.
+
+Initially some assignments may repeat a label or a length. Each
+individual label has point probabilities at most \(3/w\) conditional
+on the choice of intervals. A specified distance from a fixed label
+then has probability at most \(6/w\). For any two distinct edges
+of a tree, one has an endpoint not on the other. Conditioning on all
+variables except the label of this endpoint bounds the probability
+of equal lengths by \(6/w\). The same argument bounds a coincidence
+of labels. Deleting invalid assignments therefore costs at most
+\(6w_0^2/w\) of the probability for a piece with at most \(w_0\)
+labels and lengths in total. We may take \(w_0=2(t_0+9)\), independent
+of \(n\).
+
+For two distinct prescribed objects we need a bound of order \(w^{-2}\).
+For
+two edge lengths, expose all labels except one endpoint of each edge,
+using the two noncommon endpoints when the edges meet. For a label
+and an edge length, expose the specified label first and leave an
+endpoint of the edge free. For two labels use independence. In each
+case the probability for two specified positions is at most
+\((6/w)^2\). Summing over the positions gives \(w_0^2(6/w)^2\).
+Since the sum of the weights of the pieces is at most \(n\) and
+\(w\) grows linearly with \(n\), this gives a bound of the form
+\(B/n\) for a pair of objects. If one object is the index of a
+piece, only that piece contributes and the bound is \(6w_0/w\).
+Two distinct piece indices never occur together.
+
+\paragraph{The simultaneous estimates.}
+For \(J\le t\le m\), let
+\(W_t=\{d':1\le d'\le m-J,\ m-d'\le t\}\), and put
+\(H_1=\{m-J+1,\ldots,m\}\setminus H_0\).
+For all sufficiently large \(n\), with probability at least \(3/4\)
+there is a matching respecting the colours and satisfying the
+inequalities below. Write \(Y_1\) for the vertices covered by this matching
+together with \(Z_0\), and \(\mathcal D_1\) for the lengths used on \(Y_1\).
+There is a nonnegative real \(u\) such that
+\begin{equation}\label{u}
+             4u\le\rho J/2,\qquad
+             8u+\delta n\le(2q)^2\fl{h_0/840}.
+\end{equation}
+The matching satisfies all the bounds
+\begin{align}
+ |Y_1|&\ge |F|-b,&
+ |I\cap Y_1|&\ge p-b-\rho J/100,\label{obj1}\\
+ |V(C)\setminus Y_1|&\le\rho m/400,&
+ |E(C)|-|\mathcal D_1|&\le\rho m/400,\label{obj2}\\
+ |H_1\setminus \mathcal D_1|&\le u.&&\label{obj3}
+\end{align}
+For each \(J\le t\le m\) there is a \(t'\) with \(t\le t'\le m\)
+such that
+\begin{equation}\label{obj4}
+                 |\mathcal D_1\cap W_{t'}|
+                      \ge (1-2q)|W_{t'}|-\rho t/8 .
+\end{equation}
+Only a bounded number of intervals enter the rounding argument.
+Take their upper endpoints to be the positive multiples of \(J\)
+up to \(m\), together with \(m\) itself. For a given \(t\), let
+\(t'\) be the least such endpoint at least \(t\). There are at most
+\(1+1/\xi\) endpoints because \(J\ge\xi m\). A bound on the number
+of missing lengths in \(W_{t'}\) then applies to \(W_t\subseteq W_{t'}\).
+
+Apply the coloured version of \lref{round} in \sref{round-sub},
+giving every piece index a single colour of probability one.
+If several colours are allowed at a length, split the assignment
+into copies in proportion to the conditional probabilities of the
+allowed colours. This preserves its total weight and its contribution
+to each objective. The bounds on the resulting colour requests and
+objectives allow for both errors in \sref{round-sub}, one from the
+random colours and one from rounding.
+
+\subsection{The effect of completing the subtree}\label{changes}
+
+We also need the numbers of labels and lengths of each colour.
+With probability at least \(3/4\) for all sufficiently large \(n\),
+\[
+ \begin{gathered}
+ \bigl||A_0|-qn\bigr|\le \rho J/100,\qquad
+ \bigl||P_0|-2qn\bigr|\le \rho J/100,\\
+ \bigl||D_0\cap W_t|-2q|W_t|\bigr|\le\rho J/100
+                  \qquad(J\le t\le m).
+ \end{gathered}
+\]
+Each count is a sum of independent indicators. Exponential
+concentration and a union bound over at most \(m+3\) counts give
+the stated probability.
+
+Assume these counts and the bounds \eqref{obj1}--\eqref{obj4}.
+On \(I_0\) assign as many as possible of the still unused labels
+of \(A_0\), using at most \(b\) of them. By separation and
+\eqref{forest}, no two vertices of \(I_0\) are adjacent and none
+has a neighbour in \(Y_1\). No new edge length is determined.
+Denote the resulting set of labelled vertices by \(Y\).
+It satisfies \lref{prep}(i) because the matching used whole
+components and every added vertex lies outside \(F\). The sets
+\(P_*,D_*\) are still unused. Indeed the fixed assignments use only
+labels outside the middle interval and lengths greater than \(3n/4\),
+the matching avoided colour \(1\) on both labels and lengths in
+these ranges, and the new assignments on \(I_0\) use colour \(0\).
+
+Fix a permitted extension to \(C\). As in \sref{placement}, let
+\(A\) be the attachment labels and let \(P,D\) be the unused labels
+and lengths. Two sets require separate treatment, the unused lengths
+above the cutoff and the unused labels outside \(P_0\). Put
+\[
+     T_1=D\cap\{m-J+1,\ldots,m\},\qquad T_2=P\setminus P_0 .
+\]
+For \(J\le t\le m\) we claim that
+\begin{align}
+ |A\mathbin{\triangle} A_0|&\le\rho J/4,\label{Ae}\\
+ |\{x\in P_0\setminus P:\min(x,m-x)\le t\}|&\le\rho t/2,\label{Pe}\\
+ |((D\setminus T_1)\mathbin{\triangle}D_0)\cap W_t|
+                                  &\le\rho t/2\qquad(J\le t\le m),\label{De}\\
+ 4|T_1|&\le\rho J/2,\qquad 4|T_2|\le\rho m/20.\label{Te}
+\end{align}
+
+\needspace{5\baselineskip}
+\paragraph{The labels.}
+The matching assigns a label of \(A_0\) to every vertex of
+\(I\cap Y_1\). Thus, before labelling \(I_0\), the number of unused
+labels of \(A_0\) is at most
+\[
+ (qn+\rho J/100)-(p-b-\rho J/100)
+       \le b+1+\rho J/50\le b+\rho J/20
+\]
+for large \(n\). After labelling \(I_0\), at most \(\rho J/20\)
+remain unused. Only the labels of \(L_0\) can have been assigned
+outside \(I\) from \(A_0\), so
+\(|A_0\setminus A|\le\rho J/20+|L_0|\le\rho J/10\).
+Now
+\[
+ |A\mathbin{\triangle}A_0|
+ =2|A_0\setminus A|+p-|A_0|
+ \le 2\rho J/10+\rho J/100\le\rho J/4 .
+\]
+
+Only \(Z_0\) and the extension to \(C\) can use labels from \(P_0\).
+The extension uses at most \(\rho m/400\) such labels. Each has
+depth at least \(m/8\), since \(n\le4x\le3n\) and \(m=n-1\).
+For \(J\le t<m/8\) only \(L_0\) contributes to \eqref{Pe}. For
+\(t\ge m/8\) the count is at most
+\(\rho J/20+\rho m/400\le\rho t/2\). Also, since \(|P|=2p\),
+\[
+ |T_2|=|P_0\setminus P|+2p-|P_0|
+ \le \rho J/20+\rho m/400+\rho J/100\le\rho m/80 ,
+\]
+where the last step uses \(20J\le m\).
+
+\paragraph{The lengths.}
+Neither \(Z_0\) nor the matching uses a length in \(D_0\). At depth
+at most \(t\), use \(W_t\subseteq W_{t'}\) from \eqref{obj4}.
+Subtract the number of used lengths and the number of lengths in
+\(D_0\) from \(|W_{t'}|\). At most \(\rho t/8+\rho J/100\)
+lengths outside \(D_0\) remain there. The extension uses at most \(\rho m/400\) further lengths, each
+at most \(3n/4\) and hence of depth at least \(m/8\). For \(t<m/8\)
+none contributes. For \(t\ge m/8\) their number is at most
+\(\rho t/50\). Adding this to \(\rho t/8+\rho J/100\) proves
+\eqref{De}. Finally \(T_1\subseteq H_1\setminus\mathcal D_1\), so
+\eqref{obj3} and \eqref{u} give the remaining bound in \eqref{Te}.
+
+These estimates put \((A,P\cap P_0,D\setminus T_1)\) within the
+bounds \eqref{edit} for \(\rho/2\). Every changed coordinate belongs
+to at least one of the three symmetric differences in
+\eqref{Ae}--\eqref{De}. Summing the bounds at \(t=m\) gives the
+total number of changes. Summing at a given \(t\) bounds the changes
+at depth at most \(t\).
+
+\needspace{6\baselineskip}
+\paragraph{Covering the two exceptional sets.}
+With probability tending to one, the following choices are possible
+for every permitted extension to \(C\). First cover each length in
+\(T_1\) by a row using four objects from
+\((A,P\cap P_0,D\setminus T_1)\). Then cover each label in \(T_2\)
+by a row using four further objects from that triple, each at depth
+at least \(m/20\). All these rows can be chosen disjointly.
+
+Here is the argument for \(T_1\). For a given \(m-h\in T_1\) we have
+\(h_0\le h<J\), since \(H_0\) was used at the outset. The pairs
+\(\{x_j,y_j\}\) constructed in \sref{first} are disjoint. Each has
+probability \((2q)^2\) of receiving colour \(1\) at both labels.
+For fixed \(h\) the number of such pairs is a sum of independent
+indicators. With probability tending to one, for every \(h\) in
+this range the count exceeds
+\[
+              (2q)^2\fl{h/840}-\delta n\ \ge\ 8|T_1|.
+\]
+Concentration and a union bound give the strict lower bound on the
+count. The displayed inequality follows from \eqref{u} and \eqref{obj3}.
+Both labels in a pair counted here are unused. They avoid \(L_0\) by
+construction, have a colour forbidden to the first matching and
+to the assignments on \(I_0\), and lie outside the middle interval
+used for the extension.
+
+Each row previously chosen for \(T_1\) has used at most four objects
+besides its prescribed length. Even if we exclude two pairs per such
+object, a pair remains. Use its two labels in the order \(x_j,y_j\),
+so that the second length is \(m-h\). The simultaneous estimate
+supplies an available attachment label \(a\) and
+the unused first length \(|a-x_j|\). The same estimate supplies the
+four objects needed for each member of \(T_2\), avoiding all earlier
+choices.
+
+By \eqref{Te} the first group of rows
+removes at most \(\rho J/2\) additional objects, and the second
+at most \(\rho m/20\). For \(t<m/20\) the second group makes no changes at depth at most
+\(t\). Otherwise it makes at most \(\rho m/20\le\rho t\) such changes.
+In total the number of changes is bounded by
+\(3\rho m/2+\rho J/2+\rho m/20\le3\rho m\). The corresponding bound
+at depth at most \(t\) is
+\(5\rho t/2+\rho J/2+\rho t\le5\rho t\).
+This proves \eqref{edit} with parameter \(\rho\) for the remaining
+triple.
+
+\begin{proof}[Proof of \lref{prep}]
+The probability of failure is at most \(1/4\) for the first
+matching and at most \(1/4\) for the colour counts. The events in
+Lemmas~\ref{exact} and~\ref{candidates} and the estimate for
+\(T_1,T_2\) hold jointly with probability tending to one. A union
+bound therefore gives a colouring for which all the conclusions hold.
+
+Fix such a colouring and a matching satisfying
+\eqref{obj1}--\eqref{obj4}. The labelling of \(Y\) satisfies (i),
+and \lref{candidates} gives (ii). These choices determine
+\(Y,f,P_*,D_*\). Take any permitted extension to \(C\) and cover
+\(T_1,T_2\) by the disjoint rows just constructed. Removing a row
+subtracts \((1,2,2)\) from the
+profile. Hence the remaining triple is balanced by \eqref{balance}.
+It satisfies \eqref{edit} with parameter \(\rho\), so \lref{exact}
+partitions it into paths. Adjoining the rows already chosen proves
+(iii). This completes the proof of \lref{prep} and hence of
+\tref{main}.
+\end{proof}
+
+\section{A degree condition for individual trees}\label{density}
+
+In \pref{place}, the pendant paths supply the last labels and
+lengths, and the vertices of degree at least eight supply stars
+for the largest lengths. We found both in copies of the tree in
+Figure~\ref{fig:H}. We now count the two kinds of vertices separately.
+
+Let \(A(T)\) be the set of attachment vertices of pendant paths of
+length two, as in \sref{placement}. We count each attachment vertex
+once, however many such paths it supports. Write
+\[
+ H_j(T)=\{v\in V(T):\deg_T(v)>j\},\qquad
+ m_j(T)=\sum_{v\in H_j(T)}\deg_T(v).
+\]
+Thus \(H_7(T)\) is the set of vertices of degree at least eight.
+
+\begin{theorem}\label{tail}
+Fix integers \(a\ge1\) and \(k\ge10\). There are integers \(D,n_0\ge1\)
+such that every tree \(T\) on \(n\ge n_0\) vertices satisfying
+\[
+       |A(T)|\ge n/a,\qquad |H_7(T)|\ge n/a,\qquad m_k(T)\le n/D
+\]
+is \(0\)-rotatable.
+\end{theorem}
+
+For trees with a common degree bound, take \(k\) at least that
+bound and at least ten. Then \(m_k(T)=0\) and the first two
+conditions suffice. For example, take a path with \(r\) internal
+vertices. At each internal vertex attach five leaves and a path of
+length two. The resulting tree has \(8r+2\) vertices and each of the
+two sets has size at least \(r\). The theorem applies with \(a=9\)
+and \(k=10\) for all sufficiently large \(r\).
+
+\begin{proof}
+Write \(M=(k+2)^{12}\) and \(s=16aM+101\). Choose \(d\) by
+\pref{place}, take \(L=4d\), and put \(D=8ad(k+2)^{24}\).
+Set \(t=\fl{n/(2a)}\). Take \(n\) large enough that \(t\ge4dM\)
+and \pref{place} applies at every order at least \(t\).
+
+Call a vertex exceptional if it lies within distance \(24\) of
+\(H_k(T)\). There are at most \(t/(4d)\) exceptional vertices.
+Indeed, the number of vertices within distance one of a set \(S\)
+is at most \((k+1)|S|+m_k(T)\). Starting with \(|H_k(T)|\le m_k(T)\),
+induction gives
+\[
+         |B_j(H_k(T))|\le(k+2)^j m_k(T).
+\]
+At \(j=24\), multiplication by \(4d\) gives an integer at most
+\(n/(2a)\), as required. A ball of radius \(12\) that contains a
+nonexceptional vertex has at most \(M\) vertices, since all its
+vertices are within distance \(24\) of that vertex and have degree
+at most \(k\).
+
+Fix the vertex \(o\) that is to receive zero. We keep two counts as
+we delete leaves. The first counts attachment vertices \(v\) with
+a pendant path \(vxy\) for which \(x,y\ne o\). The second counts
+the vertices of degree at least eight and also the root if it has
+degree seven.
+
+Initially both counts are at least \(t\). Indeed,
+\(|A(T)|,|H_7(T)|\ge 2t\). Prescribing \(o\) excludes at most one
+attachment from the first count. If \(o\) is the leaf of a pendant
+path, its neighbour of degree two determines the attachment. If
+\(o\) is the middle vertex, it has only one leaf neighbour in a tree
+of order at least four, and its other neighbour is the attachment.
+
+If \(o\) fails \((*)\), the tree cannot be a star, by the second
+count. Hence \(o\) is a leaf or has degree two with a leaf neighbour.
+In the first case delete \(o\) and take its neighbour as the new root.
+In the second case delete the leaf neighbour and keep \(o\) as root.
+
+Neither count decreases. Only the new root loses a neighbour, and
+it still counts if its degree drops from eight to seven. For the
+first count, take a path \(vxy\) that avoided the old root at \(x,y\).
+The deleted leaf cannot be \(y\), since either it or its neighbour
+was the old root. It cannot be \(x\), which has degree two, or
+\(v\), which would make the whole tree a three-vertex path. Neither
+\(x\) nor \(y\) has a neighbour outside the path. Hence neither is
+adjacent to the deleted leaf, and neither becomes the new root.
+The path still qualifies. Deleting a leaf also cannot increase the
+number of exceptional vertices.
+
+Repeat until \((*)\) holds. The order \(N\) of the remaining tree
+satisfies \(t\le N\le n\), since the second count remains at
+least \(t\). Each deletion lowers \(N\), so the process must reach
+a root satisfying \((*)\).
+Each deletion can be reversed. Adjoin the deleted leaf with the new
+largest label, creating just the new largest length. If that leaf
+was the old root, complement all labels to put zero there.
+
+It remains to apply \pref{place} to the remaining tree. Omit the
+exceptional vertices and the ball of radius \(12\) about its root.
+From the induced forest on the remaining vertices we may delete at
+most \(N/(L+1)\) more vertices so that each component has order at
+most \(L\). Indeed, root each component and choose a deepest vertex
+whose subtree has more than \(L\) vertices. Delete that vertex and
+set aside its child subtrees. Each has at most \(L\) vertices, and
+at least \(L+1\) vertices have been accounted for. Repeat on the
+remaining forest.
+
+Let \(W\) consist of the vertices retained. The ball about the root
+contributes at most \(M\) further omissions, since either the whole
+ball is exceptional or it contains a nonexceptional vertex and has
+size at most \(M\). Thus
+the total number omitted is at most
+\[
+             t/(4d)+M+N/(4d+1)\le N/d .
+\]
+No vertex of degree greater than \(k\) has a neighbour in \(W\).
+Put \(p=\fl{N/s}\) and \(b=\fl{N/d}\). There are at least \(t-b-1\)
+choices in \(W\) for either kind of vertex. Since \(1\le b\le p\)
+and \(4Mp\le t\), we have \(M(p+b)\le t-b-1\).
+Choose \(p\) attachment vertices and then \(b\) vertices of degree at
+least eight, after each choice excluding its ball of radius \(12\).
+Each choice excludes at most \(M\) vertices. This gives the sets
+\(I,Q\) of \pref{place} and completes the proof.
+\end{proof}
+
+\subsection{The form of a possible counterexample}\label{stability-trees}
+
+Let \(\mathcal F\) be the union of the following two families of trees.
+\begin{enumerate}
+\item Trees of maximum degree at most seven.
+\item Trees in which no leaf is adjacent to a vertex of degree two.
+\end{enumerate}
+For a tree \(T\) let
+\[
+ d(T,\mathcal F)=\min_{S\in\mathcal F,\ V(S)=V(T)}
+                       |E(T)\setminus E(S)|.
+\]
+Since \(T\) and \(S\) have the same number of edges, \(d(T,\mathcal F)\)
+counts the fewest edge replacements needed to reach \(\mathcal F\)
+on the same vertex set. Let \(e_k(T)\) be the least number of
+edges whose deletion leaves a forest of maximum degree at most \(k\).
+
+\begin{theorem}\label{edit-thm}
+For integers \(a\ge1\) and \(k\ge10\) there are integers \(L,n_0\ge1\)
+such that every tree \(T\) of order \(n\ge n_0\) which is not
+\(0\)-rotatable satisfies
+\[
+          d(T,\mathcal F)< n/a\qquad\text{or}\qquad e_k(T)> n/L .
+\]
+\end{theorem}
+
+In particular, let \(T_i\) be nongraceful trees of orders
+\(n_i\to\infty\). If deleting \(o(n_i)\) edges of \(T_i\) suffices to
+bound the maximum degree by a fixed constant, then
+\(d(T_i,\mathcal F)=o(n_i)\). Indeed, choose \(k\) at least that
+constant and at least ten, and then apply the theorem for each
+fixed \(a\). The nearer family may vary with \(i\).
+
+The following estimate explains the choice of the two families.
+Write \(X(T)\) for the set of vertices of degree two adjacent to a
+leaf, and put
+\[
+ b_j(T)=\sum_{v\in V(T)}\max\{\deg_T(v)-j,0\},\qquad
+ r(T)=\min\{|X(T)|,b_7(T)\}.
+\]
+\begin{lemma}\label{dist-lemma}
+For every tree of order at least four,
+\begin{equation}\label{distance}
+             \tfrac12 r(T)\le d(T,\mathcal F)\le r(T).
+\end{equation}
+\end{lemma}
+\begin{proof}
+If \(v\) has degree at least eight, root the tree at a leaf \(o\).
+Choose a child \(u\) of \(v\) and replace \(vu\) by \(ou\). This
+reattaches the subtree at \(u\) to the rest of the tree. Only \(v\)
+and \(o\) change degree, and \(b_7\) decreases by one. Repetition
+gives a tree of maximum degree at most seven.
+
+Alternatively, take \(x\in X(T)\) and let \(y\) be its leaf neighbour.
+The other neighbour \(v\) of \(x\) has degree at least two, since \(n\ge4\).
+Replace \(xy\) by \(vy\). Both \(x\) and \(y\) are now leaves at
+\(v\), which has degree at least three. Thus \(x\) leaves \(X(T)\)
+and no vertex enters it. This proves the upper bound.
+
+Suppose that \(s\) edges are replaced to obtain \(S\in\mathcal F\).
+If \(\Delta(S)\le7\), every unit of excess degree in \(T\) accounts
+for an incidence of a removed edge. Thus \(b_7(T)\le2s\).
+If \(X(S)=\varnothing\), each pair \(x,y\) above contains an endpoint
+of an \emph{added} edge. Otherwise, connectedness of \(S\) forces it to
+retain first \(xy\), to connect \(y\), and then \(vx\), to connect
+\(\{x,y\}\) to the other vertices. This would give \(x\in X(S)\).
+The pairs are disjoint, so \(|X(T)|\le2s\).
+\end{proof}
+
+\begin{proof}[Proof of \tref{edit-thm}]
+Each vertex in \(X(T)\) is adjacent to an attachment vertex. Splitting
+the degrees at \(k\) gives
+\[
+   |X(T)|\le k|A(T)|+m_k(T),\qquad
+   b_7(T)\le m_7(T)\le k|H_7(T)|+m_k(T).
+\]
+Apply \tref{tail} with \(2ak\) in place of \(a\), obtaining \(D\).
+Put \(D'=\max\{2a,D\}\). Every sufficiently large tree which is not
+\(0\)-rotatable satisfies
+\begin{equation}\label{obstruction}
+       \min\{|X(T)|,m_7(T)\}< n/a\qquad\text{or}\qquad m_k(T)> n/D'.
+\end{equation}
+Indeed, if neither inequality holds, then both \(|A(T)|\) and
+\(|H_7(T)|\) are at least \(n/(2ak)\), and \tref{tail} applies.
+The first alternative gives \(d(T,\mathcal F)<n/a\) by \lref{dist-lemma}.
+For the second, observe that
+\[
+              m_k(T)\le(k+1)b_k(T)\le 2(k+1)e_k(T).
+\]
+The first inequality follows from \(j\le(k+1)(j-k)\) for integers
+\(j>k\), and the second counts incidences of deleted edges.
+Take \(L=2(k+1)D'\).
+\end{proof}
+
+An edge replacement need not preserve a graceful labelling. On the
+path labelled \(0,3,1,2\) in order, replacing the edge \(\{0,3\}\)
+by \(\{0,2\}\) loses length three and repeats length two.
+Thus even if a graceful labelling of a nearby member of
+\(\mathcal F\) is given, a further argument is needed to label
+the original tree.
+
+
+\appendix
+\section{A simultaneous estimate for rounding}\label{drift}
+
+As in the proof of \lref{round}, add singleton edges until every
+vertex has load one. Distinct edge indices may represent the same
+set of vertices. Write \(K=k_0\), \(B=B_0\) and \(r_0=j_0\). Assume
+\(0\le c_j(e)\le1\) for \(1\le j\le r_0\). Fix \(T>0\).
+We seek a matching \(M\) for which
+\begin{equation}\label{target}
+ \left(\sum_{e\in M}c_j(e)-(1-e^{-T})\sum_e w_e c_j(e)\right)^2
+                       \le C N\qquad(1\le j\le r_0),
+\end{equation}
+where \(C\) depends only on \(K,B,r_0,T\). Adding an edge affects
+both the vertex loads and the sums involving \(c_j\). We estimate
+their errors together.
+
+\subsection{The effect of adding an edge}
+
+For any matching \(M\) and \(0\le t\le T\) define
+\[
+ x_e=x_e(M,t)=
+ \begin{cases}
+   w_e\exp((|e|-1)t),& e\text{ is disjoint from every edge of }M,\\
+   0,&\text{otherwise}.
+ \end{cases}
+\]
+Put \(L=e^{KT}\) and \(Q=LB\). The initial load and pair bounds give
+\begin{equation}\label{loads}
+  \sum_{e\ni v}x_e\le L,\qquad
+  \sum_{e\ni v,v'}x_e\le Q/N\quad(v\ne v'),\qquad
+  \sum_e x_e\le NL .
+\end{equation}
+The last inequality uses the fact that every edge is nonempty.
+Let \(F(M,t)\) be differentiable in \(t\) for each matching \(M\).
+For \(x_f>0\) define \(\Delta_f F\) and then \(\mathcal D F\) by
+\[
+ \Delta_f F=F(M\cup\{f\},t)-F(M,t),\qquad
+ \mathcal D F=\partial_t F+\sum_{f:x_f>0}x_f\Delta_f F .
+\]
+Each union \(M\cup\{f\}\) in the sum is a matching. The product rule for a
+square takes the form
+\begin{equation}\label{square}
+               \mathcal D(F^2)=2F\mathcal D F+
+                           \sum_{f:x_f>0}x_f(\Delta_f F)^2 .
+\end{equation}
+
+For any function \(c\) on edges, constant \(b_0\), and differentiable
+function \(a\) satisfying \(a'=a-1\), put
+\[
+       F=\sum_{e\in M}c(e)+a(t)\sum_e x_e c(e)-b_0,\qquad
+       R_e=\sum_{f:f\cap e\ne\varnothing}x_f-|e|.
+\]
+Adding \(f\) removes the weight of every edge meeting it. Thus
+\[
+ \Delta_f F=c(f)-a(t)\sum_{e:e\cap f\ne\varnothing}x_e c(e).
+\]
+The derivative of \(a(t)x_e\) is \((a(t)|e|-1)x_e\).
+Adding the preceding increments with weights \(x_f\) and interchanging
+the two sums gives the identity
+\begin{equation}\label{drift-id}
+                   \mathcal D F=-a(t)\sum_e x_e c(e)R_e.
+\end{equation}
+We apply \eqref{drift-id} twice, first to the error in the load at
+each vertex and then to the error in each of the prescribed sums.
+
+\subsection{The cancellation}
+
+For vertex \(v\), take \(c(e)=\ind_{\{v\in e\}}\), \(a=1\),
+\(b_0=1\), and denote the resulting \(F\) by \(d_v\).
+It is zero on vertices already covered by \(M\), and equals
+\(\sum_{e\ni v}x_e-1\) on uncovered vertices. Put
+\[
+                   V=\sum_v d_v^2,\qquad W=\sum_e x_e R_e^2.
+\]
+For \(x_e>0\), all vertices of \(e\) are uncovered. Consequently
+\[
+     0\le \sum_{v\in e}d_v-R_e
+      =\sum_{f:f\cap e\ne\varnothing}(|e\cap f|-1)x_f
+      \le K^2 Q/N .
+\]
+For the last inequality, each term with \(|e\cap f|\ge2\) can be
+charged to pairs of vertices in \(e\), since
+\(s-1\le\binom{s}{2}\) for \(s\ge1\). Put
+\(b_e=\sum_{v\in e}d_v-R_e\). Since \(b_e\ge0\) and \(R_e\ge-K\),
+\[
+       -2R_e(R_e+b_e)\le -R_e^2+2K b_e.
+\]
+By \eqref{drift-id} and \(\sum_e x_e\le NL\), it follows that
+\[
+    2\sum_v d_v\mathcal D d_v
+      =-2\sum_e x_e R_e\sum_{v\in e}d_v
+      \le -W+2LK^3Q .
+\]
+
+It remains to account for the squared increments in \eqref{square}.
+When \(v\in f\) and \(x_f>0\), \(\Delta_f d_v=-d_v\). These terms
+contribute at most \(LV\) in total. When \(v\notin f\), put
+\(b_{vf}=\sum_{e\ni v,\, e\cap f\ne\varnothing}x_e\).
+Then \(\Delta_f d_v=-b_{vf}\) and \(b_{vf}\le KQ/N\) by the pair
+bound. For each \(v\),
+\[
+ \sum_{f:v\notin f}x_f b_{vf}
+ \le\sum_{e\ni v}x_e\sum_{f:f\cap e\ne\varnothing}x_f
+ \le KL^2.
+\]
+Multiplication by \(KQ/N\) and summation over the at most \(N\)
+vertices bounds the remaining squared increments by \(K^2QL^2\).
+We have proved
+\begin{equation}\label{Vbound}
+          \mathcal D V\le LV-W+C_1,\qquad
+          C_1=2LK^3Q+K^2QL^2 .
+\end{equation}
+
+For the \(j\)-th objective take \(c=c_j\), \(a(t)=1-e^{t-T}\) and
+\(b_0=a(0)\sum_e w_e c_j(e)\). Denote this \(F\) by \(g_j\).
+Since \(0\le a(t)c_j(e)\le1\), \eqref{drift-id} gives
+\[
+  2g_j\mathcal D g_j
+  \le\sum_e x_e(g_j^2/N+N R_e^2)
+  \le Lg_j^2+NW .
+\]
+Also \(|\Delta_f g_j|\le1+KL\), so
+\begin{equation}\label{Gbound}
+  \mathcal D(g_j^2)\le Lg_j^2+NW+NC_2,\qquad
+                            C_2=L(1+KL)^2 .
+\end{equation}
+Multiplying \eqref{Vbound} by \(Nr_0\) cancels the terms \(NW\)
+when we sum \eqref{Gbound} over the \(r_0\) objectives. Put
+\[
+                     \Phi=Nr_0 V+\sum_{j=1}^{r_0}g_j^2 .
+\]
+We obtain \(\mathcal D\Phi\le L\Phi+NC_3\), where
+\(C_3=1+r_0(C_1+C_2)\).
+
+\subsection{The minimum principle}
+
+At \(M=\varnothing,t=0\) all discrepancies vanish, by the original
+load and the definition of each \(g_j\). Minimize
+\[
+              e^{-(L+1)t}\bigl(\Phi(M,t)+NC_3\bigr)
+\]
+over all matchings and all \(0\le t\le T\). There are finitely many
+matchings, so a minimum exists. If a minimum occurred at \(t<T\),
+the right derivative there would be nonnegative, as would every
+increment from adding an edge of positive weight. The operator
+\(\mathcal D\) applied to the displayed expression would therefore
+be nonnegative. But its value is at most
+\[
+                e^{-(L+1)t}(-\Phi-LNC_3)<0 .
+\]
+Hence the minimum occurs at \(T\). Comparison with the initial value
+gives \(\Phi(M,T)\le NC_3 e^{(L+1)T}\). Now \(a(T)=0\), so
+\(g_j(M,T)\) is exactly the discrepancy in \eqref{target}.
+This proves the estimate for every \(j\) with the same matching.
+
+\paragraph{An average bound on the pair weights.}
+In \lref{round} we can replace the bound on individual pair
+weights by a bound on the sum of their squares. For fixed
+\(j_0,k_0,C_0,\varepsilon\), the conclusion holds whenever
+\(N\) is sufficiently large and
+\[
+              \sum_{i\ne i'}p_{ii'}^2\le\gamma N
+\]
+for a sufficiently small constant \(\gamma>0\). The sum is over
+ordered pairs. In particular, some individual pair weights may be one.
+
+To see this, take \(A\) from \lref{round} with error
+\(\varepsilon/2\). Fix \(b>0\) so small that \(Ab<1/2\), and set
+\(\gamma=b\varepsilon/(2C_0)\). Give edge \(e\) the cost
+\(q_e=\sum_{i,i'\in e,\ i\ne i'}p_{ii'}\). Interchanging summations gives
+\[
+                  \sum_e w_e q_e=\sum_{i\ne i'}p_{ii'}^2.
+\]
+Set the weight of each edge of cost greater than \(b\) to zero.
+This changes each objective by at most
+\(C_0\gamma N/b=\varepsilon N/2\). Every remaining pair weight is
+at most \(b\), since a pair of larger original weight occurs only
+in edges of cost greater than \(b\). Now apply \lref{round} with
+\(B_0=bN\), observing that \(A(1+bN)\le N\) for \(N\ge2A\).
+
+\begingroup\small
+\begin{thebibliography}{9}\setlength{\itemsep}{1pt}
+\bibitem{CH}
+F.~R.~K.~Chung and F.~K.~Hwang,
+Rotatable graceful graphs,
+\emph{Ars Combin.} \textbf{11} (1981), 239--250.
+
+\bibitem{Rosa}
+A.~Rosa,
+On certain valuations of the vertices of a graph,
+in \emph{Theory of Graphs} (Proc. Internat. Sympos., Rome, 1966),
+Gordon and Breach, New York, 1967, 349--355.
+\end{thebibliography}
+\endgroup
+\end{document}

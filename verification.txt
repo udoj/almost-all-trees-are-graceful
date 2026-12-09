@@ -1,0 +1,390 @@
+Fresh kernel build and replay
+$ lake env python3 -u check.py
+Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
+Checked Graceful/Uniform.lean
+Checked Graceful/Incidence.lean
+Checked Graceful/Separation.lean
+Checked Graceful/Independent.lean
+Checked Graceful/Drift.lean
+Checked Graceful/Expansion.lean
+Checked Graceful/EdgeBijection.lean
+Checked Graceful/Completion.lean
+Checked Graceful/Normalization.lean
+Checked Graceful/Concentration.lean
+Checked Graceful/Evolution.lean
+Checked Graceful/Shear.lean
+Checked Graceful/Leaves.lean
+Checked Graceful/Robust.lean
+Checked Graceful/Tiling.lean
+Checked Graceful/PendantChecks.lean
+Checked Graceful/Trimming.lean
+Checked Graceful/Patterns.lean
+Checked Graceful/Rates.lean
+Checked Graceful/Prune.lean
+Checked Graceful/Alternative.lean
+Checked Graceful/Switches.lean
+Checked Graceful/Correction.lean
+Checked Graceful/Transfer.lean
+Checked Graceful/Marked.lean
+Checked Graceful/VertexEnergy.lean
+Checked Graceful/Window.lean
+Checked Graceful/Profiles.lean
+Checked Graceful/Comparisons.lean
+Checked Graceful/Objectives.lean
+Checked Graceful/Absorption.lean
+Checked Graceful/Pairs.lean
+Checked Graceful/LabelLoads.lean
+Checked Graceful/Spreading.lean
+Checked Graceful/Potential.lean
+Checked Graceful/Reserve.lean
+Checked Graceful/Matching.lean
+Checked Graceful/Trials.lean
+Checked Graceful/Rounding.lean
+Checked Graceful/PathEstimate.lean
+Checked Graceful/Five.lean
+Checked Graceful/Collisions.lean
+Checked Graceful/Tests.lean
+Checked Graceful/PathFamily.lean
+Checked Graceful/Restriction.lean
+Checked Graceful/ColourPacking.lean
+Checked Graceful/PathPacking.lean
+Checked Graceful/Palette.lean
+Checked Graceful/Reweight.lean
+Checked Graceful/LocalLoads.lean
+Checked Graceful/Perfect.lean
+Checked Graceful/LocalPairs.lean
+Checked Graceful/Reflection.lean
+Checked Graceful/Exposure.lean
+Checked Graceful/Traffic.lean
+Checked Graceful/Pools.lean
+Checked Graceful/OneSlot.lean
+Checked Graceful/TrialData.lean
+Checked Graceful/Zones.lean
+Checked Graceful/FromColour.lean
+Checked Graceful/Room.lean
+Checked Graceful/Selection.lean
+Checked Graceful/Cost.lean
+Checked Graceful/Cut.lean
+Checked Graceful/CutEdges.lean
+Checked Graceful/Quantitative.lean
+Checked Graceful/Rooted.lean
+Checked Graceful/Nominal.lean
+Checked Graceful/Branches.lean
+Checked Graceful/Separator.lean
+Checked Graceful/Start.lean
+Checked Graceful/DepthEdits.lean
+Checked Graceful/IntegerPlan.lean
+Checked Graceful/FirstFour.lean
+Checked Graceful/FreeParents.lean
+Checked Graceful/Edited.lean
+Checked Graceful/ForestBounds.lean
+Checked Graceful/Forest.lean
+Checked Graceful/FractionalCompletion.lean
+Checked Graceful/Layout.lean
+Checked Graceful/GreedyStep.lean
+Checked Graceful/GreedyChoice.lean
+Checked Graceful/Greedy.lean
+Checked Graceful/Middle.lean
+Checked Graceful/MiddleEstimate.lean
+Checked Graceful/Lists.lean
+Checked Graceful/GreedyBudget.lean
+Checked Graceful/Frames.lean
+Checked Graceful/FillCore.lean
+Checked Graceful/FrameBound.lean
+Checked Graceful/Pieces.lean
+Checked Graceful/Gluing.lean
+Checked Graceful/Columns.lean
+Checked Graceful/Catalogue.lean
+Checked Graceful/FirstMatching.lean
+Checked Graceful/PositionLinks.lean
+Checked Graceful/FreeLabels.lean
+Checked Graceful/LengthLinks.lean
+Checked Graceful/Realization.lean
+Checked Graceful/Stock.lean
+Checked Graceful/Pipeline.lean
+Checked Graceful/Allocate.lean
+Checked Graceful/Star.lean
+Checked Graceful/Exchange.lean
+Checked Graceful/ExtendedStar.lean
+Checked Graceful/Attach.lean
+Checked Graceful/StarList.lean
+Checked Graceful/Populate.lean
+Checked Graceful/PlaceStars.lean
+Checked Graceful/Installed.lean
+Checked Graceful/TableCounts.lean
+Checked Graceful/ReserveBalance.lean
+Checked Graceful/TableLabels.lean
+Checked Graceful/Inventory.lean
+Checked Graceful/Packets.lean
+Checked Graceful/Prefix.lean
+Checked Graceful/DisjointPaths.lean
+Checked Graceful/StartMatching.lean
+Checked Graceful/FreeResidues.lean
+Checked Graceful/Thinning.lean
+Checked Graceful/FixedSlot.lean
+Checked Graceful/Ends.lean
+Checked Graceful/Choices.lean
+Checked Graceful/FreePairs.lean
+Checked Graceful/GoodDraw.lean
+Checked Graceful/ReserveLemma.lean
+Checked Graceful/PairDraw.lean
+Checked Graceful/Scales.lean
+Checked Graceful/EarlyPaths.lean
+Checked Graceful/AfterEdits.lean
+Checked Graceful/Corrected.lean
+Checked Graceful/Protected.lean
+Checked Graceful/Interval.lean
+Checked Graceful/EndLoss.lean
+Checked Graceful/ListRisk.lean
+Checked Graceful/BlockAverage.lean
+Checked Graceful/LegalCube.lean
+Checked Graceful/Requests.lean
+Checked Graceful/FlatCount.lean
+Checked Graceful/BlockMass.lean
+Checked Graceful/RequestBound.lean
+Checked Graceful/NumericalSlots.lean
+Checked Graceful/FlatLoad.lean
+Checked Graceful/Deposition.lean
+Checked Graceful/EdgeChoices.lean
+Checked Graceful/FlatBounds.lean
+Checked Graceful/PoolPaths.lean
+Checked Graceful/Sheared.lean
+Checked Graceful/PoolCount.lean
+Checked Graceful/Offset.lean
+Checked Graceful/DifferenceCount.lean
+Checked Graceful/Rows.lean
+Checked Graceful/RareProjection.lean
+Checked Graceful/PoolOverlap.lean
+Checked Graceful/Scaffold.lean
+Checked Graceful/PoolSupply.lean
+Checked Graceful/ScaleBlocks.lean
+Checked Graceful/LinkCounts.lean
+Checked Graceful/Bands.lean
+Checked Graceful/ListCentres.lean
+Checked Graceful/DifferenceLinks.lean
+Checked Graceful/PairGeometry.lean
+Checked Graceful/Coordinates.lean
+Checked Graceful/LabelComparisons.lean
+Checked Graceful/BridgeCounts.lean
+Checked Graceful/CommonLists.lean
+Checked Graceful/EditedSupply.lean
+Checked Graceful/Reflected.lean
+Checked Graceful/Sampler.lean
+Checked Graceful/JointSupport.lean
+Checked Graceful/RawHits.lean
+Checked Graceful/Diagonal.lean
+Checked Graceful/LabelGeometry.lean
+Checked Graceful/SampleEdges.lean
+Checked Graceful/SampleMass.lean
+Checked Graceful/LabelMarginal.lean
+Checked Graceful/EdgeMarginal.lean
+Checked Graceful/JointRows.lean
+Checked Graceful/ListSupply.lean
+Checked Graceful/UniformCompletion.lean
+Checked Graceful/SmallEdits.lean
+Checked Graceful/MissingSlots.lean
+Checked Graceful/ReserveCost.lean
+Checked Graceful/ExactPaths.lean
+Checked Graceful/GroupBounds.lean
+Checked Graceful/ParentUpper.lean
+Checked Graceful/TilingLimit.lean
+Checked Graceful/EndIntervals.lean
+Checked Graceful/TripleEncoding.lean
+Checked Graceful/CorrectionCost.lean
+Checked Graceful/BeforeCorrection.lean
+Checked Graceful/CoreCompletion.lean
+Checked Graceful/FirstBounds.lean
+Checked Graceful/PositionLoss.lean
+Checked Graceful/DifferenceLoss.lean
+Checked Graceful/FromFirst.lean
+Checked Graceful/ColourCounts.lean
+Checked Graceful/CountLimit.lean
+Checked Graceful/WeightedObjectives.lean
+Checked Graceful/ChosenPieces.lean
+Checked Graceful/MatchingCounts.lean
+Checked Graceful/WindowCounts.lean
+Checked Graceful/SplitMass.lean
+Checked Graceful/SplitCatalogue.lean
+Checked Graceful/SplitModel.lean
+Checked Graceful/AggregateBounds.lean
+Checked Graceful/BoxRoles.lean
+Checked Graceful/BoxAtoms.lean
+Checked Graceful/BoxConflicts.lean
+Checked Graceful/BoxFamily.lean
+Checked Graceful/BoxDeletion.lean
+Checked Graceful/BoxPairs.lean
+Checked Graceful/BoxLoads.lean
+Checked Graceful/BoxScores.lean
+Checked Graceful/BoxPlan.lean
+Checked Graceful/BoxLimit.lean
+Checked Graceful/LatticeWindows.lean
+Checked Graceful/BoxLaw.lean
+Checked Graceful/BoxDuo.lean
+Checked Graceful/ForestGrid.lean
+Checked Graceful/ForestProfile.lean
+Checked Graceful/StarOffsets.lean
+Checked Graceful/StarGrid.lean
+Checked Graceful/StarLabel.lean
+Checked Graceful/OpenBands.lean
+Checked Graceful/ComponentCover.lean
+Checked Graceful/PieceLayout.lean
+Checked Graceful/PieceLaws.lean
+Checked Graceful/Mixture.lean
+Checked Graceful/MixtureMass.lean
+Checked Graceful/LabelRates.lean
+Checked Graceful/DiffRates.lean
+Checked Graceful/LevelCapacity.lean
+Checked Graceful/LevelWindows.lean
+Checked Graceful/Taken.lean
+Checked Graceful/FiniteCosts.lean
+Checked Graceful/DensityRoom.lean
+Checked Graceful/CoreRoom.lean
+Checked Graceful/FromNumbers.lean
+Checked Graceful/RateChoice.lean
+Checked Graceful/RateFloor.lean
+Checked Graceful/RateSpace.lean
+Checked Graceful/RateCost.lean
+Checked Graceful/RateLimits.lean
+Checked Graceful/ShapeSpecies.lean
+Checked Graceful/ShapeOrder.lean
+Checked Graceful/PolyaProduct.lean
+Checked Graceful/ShapeBranch.lean
+Checked Graceful/TreeCodeSpecies.lean
+Checked Graceful/GrowthGlue.lean
+Checked Graceful/PolyaRatio.lean
+Checked Graceful/ShapeLayout.lean
+Checked Graceful/ShapePruneDefs.lean
+Checked Graceful/ShapeStats.lean
+Checked Graceful/TreeCodeBranch.lean
+Checked Graceful/PolyaIdentities.lean
+Checked Graceful/GrowthCritical.lean
+Checked Graceful/ShapePruneChildren.lean
+Checked Graceful/ShapeBudget.lean
+Checked Graceful/RegionRank.lean
+Checked Graceful/TreeCodeGraft.lean
+Checked Graceful/TreeCodeIso.lean
+Checked Graceful/BareGap.lean
+Checked Graceful/GrowthGap.lean
+Checked Graceful/PolyaStability.lean
+Checked Graceful/PolyaHitsBound.lean
+Checked Graceful/SpanWeights.lean
+Checked Graceful/GrowthRate.lean
+Checked Graceful/ShapePrune.lean
+Checked Graceful/ShapeFinish.lean
+Checked Graceful/TreeCodeGraph.lean
+Checked Graceful/RegionFringe.lean
+Checked Graceful/PolyaHits.lean
+Checked Graceful/BareEstimate.lean
+Checked Graceful/ShapeCounting.lean
+Checked Graceful/ShapeAssembly.lean
+Checked Graceful/TreeCode.lean
+Checked Graceful/RegionCounts.lean
+Checked Graceful/RegionDegrees.lean
+Checked Graceful/BareRatio.lean
+Checked Graceful/ShapePositive.lean
+Checked Graceful/ShapeCriterion.lean
+Checked Graceful/RegionSites.lean
+Checked Graceful/BareSaturation.lean
+Checked Graceful/SpanGap.lean
+Checked Graceful/SpanTail.lean
+Checked Graceful.lean
+Checking TreeClasses.lean
+almost_all_trees_up_to_isomorphism :
+  let p := fun n =>
+    let iso := { r := fun G H => Nonempty (G ≃g H), iseqv := ⋯ };
+    let classOf := Quotient.mk iso;
+    let length := fun f => Sym2.lift ⟨fun u v => max ↑(f u) ↑(f v) - min ↑(f u) ↑(f v), ⋯⟩;
+    let valid := fun G f => Set.BijOn (length f) (↑G.edgeFinset) (Set.Icc 1 (n - 1));
+    let trees := filter IsTree univ;
+    let rot := {G ∈ trees | ∀ (v : Fin n), ∃ f, ↑(f v) = 0 ∧ valid G f};
+    let gr := {G ∈ trees | ∃ f, valid G f};
+    let total := ↑(#(image classOf trees));
+    (↑(#(image classOf rot)) / total, ↑(#(image classOf gr)) / total);
+  (∃ c, 0 < c ∧ ∃ n₀, 1 ≤ n₀ ∧ ∀ (n : ℕ), n₀ ≤ n → 1 - Real.exp (-c * ↑n) ≤ (p n).1 ∧ (p n).1 ≤ (p n).2 ∧ (p n).2 ≤ 1) ∧
+    Tendsto (fun n => (p n).1) atTop (𝓝 1) ∧ Tendsto (fun n => (p n).2) atTop (𝓝 1)
+'almost_all_trees_up_to_isomorphism' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked the public axiom report.
+Compiled SeparatorBound.lean
+Compiled Pools.lean
+Compiled Peeling.lean
+Compiled TwoDensities.lean
+Compiled EveryRoot.lean
+Compiled DegreeTail.lean
+graceful_with_two_densities (k a : ℕ) (hk : 10 ≤ k) (ha : 1 ≤ a) :
+  ∃ D,
+    1 ≤ D ∧
+      ∀ᶠ (n : ℕ) in atTop,
+        ∀ (G : SimpleGraph (Fin n)),
+          G.IsTree →
+            n ≤ a * #{v | ∃ x y, G.Adj v x ∧ G.Adj x y ∧ v ≠ y ∧ G.degree x = 2 ∧ G.degree y = 1} →
+              n ≤ a * #{v | 8 ≤ G.degree v} →
+                D * ∑ v ∈ {v | k < G.degree v}, G.degree v ≤ n →
+                  ∀ (z : Fin n),
+                    ∃ f,
+                      ↑(f z) = 0 ∧
+                        Set.BijOn (Sym2.lift ⟨fun i j => (↑↑(f i) - ↑↑(f j)).natAbs, ⋯⟩) (↑G.edgeFinset)
+                          (Set.Icc 1 (n - 1))
+'graceful_with_two_densities' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiled Obstruction.lean
+RandomTree.Prune.obstruction (k a : ℕ) (hk : 10 ≤ k) (ha : 1 ≤ a) :
+  ∃ D,
+    1 ≤ D ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        ∀ (G : SimpleGraph (Fin n)),
+          G.IsTree →
+            ¬RandomTree.AllZeros G →
+              a * min (RandomTree.Prune.middles G).card (RandomTree.Prune.mass G 7) < n ∨
+                n < D * RandomTree.Prune.mass G k
+'RandomTree.Prune.obstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiled AverageRounding.lean
+RandomTree.Rounding.round_average {V E J : Type} [DecidableEq V] [Fintype V] [Fintype E] [Fintype J] {s : E → Finset V}
+  {w : E → ℝ} {C : J → E → ℝ} {N k B D ε b : ℝ} [DecidableEq E] (h : RandomTree.Rounding.Packing s w N k B) (hd : 0 < D)
+  (he : 0 < ε) (hb : 0 < b) (hc : ∀ (j : J) (e : E), C j e ∈ Set.Icc 0 D)
+  (hn : (1 + b * N) * RandomTree.Rounding.threshold (Fintype.card J) k 1 D (ε / 2) ≤ N)
+  (hp : 2 * D * RandomTree.Rounding.pairSquares s w ≤ b * ε * N) :
+  ∃ M, RandomTree.Rounding.Matching s M ∧ ∀ (j : J), |∑ e ∈ M, C j e - ∑ e, w e * C j e| ≤ ε * N
+'RandomTree.Rounding.round_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+Compiled Move.lean
+Compiled Repairs.lean
+Compiled Distance.lean
+RandomTree.Prune.distance_bounds {n : ℕ} {G : SimpleGraph (Fin n)} (ht : G.IsTree) (hn : 4 ≤ n) :
+  (∃ S, S.IsTree ∧ RandomTree.Prune.simpleFamily S ∧ (G.edgeFinset \ S.edgeFinset).card ≤ RandomTree.Prune.defect G) ∧
+    ∀ (S : SimpleGraph (Fin n)),
+      S.IsTree → RandomTree.Prune.simpleFamily S → RandomTree.Prune.defect G ≤ 2 * (G.edgeFinset \ S.edgeFinset).card
+'RandomTree.Prune.distance_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+RandomTree.Prune.stability_by_edits (k a : ℕ) (hk : 10 ≤ k) (ha : 1 ≤ a) :
+  ∃ L,
+    1 ≤ L ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        ∀ (G : SimpleGraph (Fin n)),
+          G.IsTree →
+            ¬RandomTree.AllZeros G →
+              ∀ (T : SimpleGraph (Fin n)),
+                (∀ (v : Fin n), T.degree v ≤ k) →
+                  L * (G.edgeFinset \ T.edgeFinset).card ≤ n →
+                    ∃ S, S.IsTree ∧ RandomTree.Prune.simpleFamily S ∧ a * (G.edgeFinset \ S.edgeFinset).card < n
+'RandomTree.Prune.stability_by_edits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Identical theorem generated twice: RandomTree.distLabel.eq_1
+Identical theorem generated twice: RandomTree.Supply.small.eq_1
+Identical theorem generated twice: RandomTree.Screen.domain.eq_1
+Identical theorem generated twice: RandomTree.Shapes.children.eq_1
+Excluded 2971 nonlogical compiler entries from replay.
+Kernel replay accepted 6204 project declarations from 299 modules.
+Lean's axiom collector reached all 1325 listed theorems from the six public theorems.
+Axioms after kernel replay: #[propext, Quot.sound, Classical.choice]
+Traced 4815 declarations used by the six public theorems.
+
+
+Manuscript revision. All 302 Lean source files match the sources from the kernel replay above byte for byte.
+$ python3 verify.py --paper-only
+All 56 entries of the periodic table and both residue sets agree with the Lean lists.
+Using the recorded dependency trace. Lean was not run.
+almost_all_trees_up_to_isomorphism uses 4671 project declarations.
+graceful_with_two_densities uses 4387 project declarations.
+RandomTree.Prune.obstruction uses 4391 project declarations.
+RandomTree.Rounding.round_average uses 152 project declarations.
+RandomTree.Prune.distance_bounds uses 75 project declarations.
+RandomTree.Prune.stability_by_edits uses 4440 project declarations.
+All 1325 listed results and 297 supporting modules occur in the trace.
+All 94 companion index entries match manuscript labels and Lean source locations,
+and all occur in the dependency graph of almost_all_trees_up_to_isomorphism.
